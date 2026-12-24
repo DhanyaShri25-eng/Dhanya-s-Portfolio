@@ -150,10 +150,7 @@ function createLetterGeometry(char) {
     s.quadraticCurveTo(0, 0, 1.2, 0);
     s.closePath();
   } else if (char === '.') {
-    s.moveTo(0, 0);
-    s.lineTo(0.95, 0);
-    s.lineTo(0.95, 0.95);
-    s.lineTo(0, 0.95);
+    s.absarc(0.36, 0.28, 0.27, 0, Math.PI * 2, false);
     s.closePath();
   }
 
@@ -163,11 +160,12 @@ function createLetterGeometry(char) {
     bevelThickness: 0.06,
     bevelSize: 0.05,
     bevelSegments: 2,
+    curveSegments: 24,
   });
 }
 
 function getCharWidth(char) {
-  if (char === '.') return 1.0;
+  if (char === '.') return 0.72;
   if (char === 'I') return 1.1;
   if (char === 'A' || char === 'D' || char === 'R' || char === 'Y') return 3.5;
   return 3.3;
