@@ -1438,21 +1438,53 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef, isNight =
       );
       scene.add(lamp);
 
-      // Floor reflection for the frontside street lights
+      // Floor reflection mirroring the full street light (base, pole, arm, head, trim & bulb)
       const refLamp = new THREE.Group();
       refLamp.position.set(side * 4.55, 0, zPos);
       const refMat = new THREE.MeshBasicMaterial({
         color: 0x16263d,
         transparent: true,
-        opacity: 0.52,
+        opacity: 0.56,
       });
-      const refPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 4.4, 10), refMat);
-      refPole.position.y = 2.2;
-      const refBulb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.2), lampRefBulbMat);
-      refBulb.position.set(-side * 0.96, 4.66, 0);
-      refBulb.visible = startNight;
-      lampGlowMeshes.push(refBulb);
-      refLamp.add(refPole, refBulb);
+      const refTrimMat = new THREE.MeshBasicMaterial({
+        color: 0xd9be93,
+        transparent: true,
+        opacity: 0.56,
+      });
+      const refUnlitBulbMat = new THREE.MeshBasicMaterial({
+        color: 0x94a3b8,
+        transparent: true,
+        opacity: 0.45,
+      });
+
+      const refBaseFoot = new THREE.Mesh(baseFoot.geometry, refMat);
+      refBaseFoot.position.copy(baseFoot.position);
+      const refBaseCollar = new THREE.Mesh(baseCollar.geometry, refMat);
+      refBaseCollar.position.copy(baseCollar.position);
+      const refPole = new THREE.Mesh(pole.geometry, refMat);
+      refPole.position.copy(pole.position);
+      const refNeckRing = new THREE.Mesh(neckRing.geometry, refTrimMat);
+      refNeckRing.position.copy(neckRing.position);
+      const refArm = new THREE.Mesh(arm.geometry, refMat);
+      refArm.position.copy(arm.position);
+      refArm.rotation.copy(arm.rotation);
+      const refHeadHousing = new THREE.Mesh(headHousing.geometry, refMat);
+      refHeadHousing.position.copy(headHousing.position);
+      const refHeadTrim = new THREE.Mesh(headTrim.geometry, refTrimMat);
+      refHeadTrim.position.copy(headTrim.position);
+      const refBulb = new THREE.Mesh(bulb.geometry, refUnlitBulbMat);
+      refBulb.position.copy(bulb.position);
+
+      refLamp.add(
+        refBaseFoot,
+        refBaseCollar,
+        refPole,
+        refNeckRing,
+        refArm,
+        refHeadHousing,
+        refHeadTrim,
+        refBulb
+      );
       reflectionGroup.add(refLamp);
     };
 
