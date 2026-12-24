@@ -10,9 +10,7 @@ import {
   Github,
   Info,
   MapPin,
-  Moon,
   Star,
-  Sun,
 } from 'lucide-react';
 import { JOURNEY_STOPS, PROFILE } from './data/journeyData';
 import Architectural3DWorld from './components/Architectural3DWorld';
@@ -40,20 +38,16 @@ function getSkillIcon(name) {
   return Code2;
 }
 
-function getLocalClockInfo() {
-  const now = new Date();
-  const hour = now.getHours();
-  const isNight = hour < 6 || hour >= 18;
+function getLocalErodeTime() {
   try {
-    const label = new Intl.DateTimeFormat('en-IN', {
+    return new Intl.DateTimeFormat('en-IN', {
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
       timeZone: 'Asia/Kolkata',
-    }).format(now);
-    return { label, isNight };
+    }).format(new Date());
   } catch {
-    return { label: 'IST', isNight };
+    return 'IST';
   }
 }
 
@@ -65,10 +59,9 @@ export default function App() {
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [skillFilter, setSkillFilter] = useState('All');
   const [activeProjectDemo, setActiveProjectDemo] = useState(null);
-  const [clockInfo, setClockInfo] = useState(getLocalClockInfo);
-  const [themeOverride, setThemeOverride] = useState(null);
+  const [localTime, setLocalTime] = useState(getLocalErodeTime);
 
-  const isNight = themeOverride ? themeOverride === 'night' : clockInfo.isNight;
+  const isNight = false;
 
   const stopsById = useMemo(
     () => Object.fromEntries(JOURNEY_STOPS.map((stop) => [stop.id, stop])),
@@ -84,11 +77,11 @@ export default function App() {
   const destinationStop = stopsById.destination;
 
   useEffect(() => {
-    document.documentElement.dataset.theme = isNight ? 'night' : 'day';
-  }, [isNight]);
+    document.documentElement.dataset.theme = 'day';
+  }, []);
 
   useEffect(() => {
-    const timer = setInterval(() => setClockInfo(getLocalClockInfo()), 30000);
+    const timer = setInterval(() => setLocalTime(getLocalErodeTime()), 30000);
     return () => clearInterval(timer);
   }, []);
 
@@ -208,18 +201,7 @@ export default function App() {
               </div>
               <div>
                 <span className="meta-label">Local time</span>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                  <span className="meta-value">{clockInfo.label} IST</span>
-                  <button
-                    type="button"
-                    className="theme-time-pill"
-                    onClick={() => setThemeOverride(isNight ? 'day' : 'night')}
-                    title="Auto-switches by time of day (6 AM – 6 PM Day, 6 PM – 6 AM Night). Click to preview."
-                  >
-                    {isNight ? <Moon size={12} /> : <Sun size={12} />}
-                    <span>{isNight ? 'Night' : 'Day'}</span>
-                  </button>
-                </div>
+                <span className="meta-value">{localTime} IST</span>
               </div>
               <div>
                 <button type="button" className="plaza-resume-link" onClick={downloadResumeFile}>
