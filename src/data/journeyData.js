@@ -205,14 +205,16 @@ export const JOURNEY_STOPS = [
           role: 'Developer',
           year: '2026 – Present',
           location: 'Erode, Tamil Nadu',
+          liveUrl: 'https://nexride.co.in',
           image: '/images/project-nexride.jpg',
           problemStatement:
             'Travelers and daily commuters rely on fragmented tools for trip tracking, multi-service mobility options, and route visibility, creating friction across planning, booking, and live journey updates.',
           description:
-            'Conceived and led a multi-service travel app concept from idea to prototype — combining user research, prioritized features, brand identity, pitch presentation, and a coordinated UI/UX roadmap.',
+            'Conceived and led a multi-service travel app concept from idea to prototype (nexride.co.in) — combining user research, prioritized features, brand identity, pitch presentation, and a coordinated UI/UX roadmap, winning 1st Prize in Paper Presentation at TRENTECH 2026.',
           technologies: ['Product Strategy', 'UI/UX Structure', 'User Research', 'Brand Identity', 'Prototype'],
           highlights: [
-            'Conceived and led a multi-service travel app concept from idea to prototype, defining the core value proposition.',
+            'Awarded 1st Prize (with cash award) in Paper Presentation for NexRide at TRENTECH 2026 National Level Technical Symposium.',
+            'Conceived and led a multi-service travel app concept from idea to prototype (nexride.co.in), defining the core value proposition.',
             'Conducted user research to identify key user needs and translate them into prioritized product features.',
             'Developed the marketing strategy, brand identity, and pitch presentation for the product.',
             'Coordinated the UI/UX structure and product roadmap, ensuring consistent brand and product messaging.',
@@ -257,14 +259,15 @@ export const JOURNEY_STOPS = [
           subtitle: 'Blockchain and IoT-based Honey Traceability System',
           role: 'Architecture & Traceability Concept',
           year: 'Blockchain + IoT Project',
-          location: 'Agri-Tech & Supply Chain',
+          location: 'SIH 2026 • Agri-Tech & Supply Chain',
           image: '/images/project-honeychain.jpg',
           problemStatement:
             'Honey supply chains often lack transparent provenance, making it difficult for buyers to verify harvest origin, authenticity, and storage integrity against adulteration or mislabeling.',
           description:
-            'Honey Chain integrates IoT environmental sensors with an immutable blockchain ledger to record every batch from apiary harvest through processing, storage, and retail — giving consumers verifiable purity and origin proof.',
+            'Informed by SIH 2026 field research at Hari Bee Farm (Pollagoundapalayam, Erode), Honey Chain integrates IoT environmental sensors with an immutable blockchain ledger to record every batch from apiary harvest through processing and retail.',
           technologies: ['Blockchain', 'IoT Sensors', 'Python', 'Traceability Dashboard'],
           highlights: [
+            'Conducted SIH 2026 field visit at Hari Bee Farm, Pollagoundapalayam, Erode — studying hive management, honey harvesting, and seasonal bee-box migration.',
             'IoT telemetry concept capturing batch temperature, humidity, and harvest timestamps.',
             'Tamper-evident blockchain ledger linking apiary batches to scannable consumer provenance records.',
             'Analytics-ready traceability view helping producers and buyers verify quality checkpoints.',
@@ -289,34 +292,41 @@ export const JOURNEY_STOPS = [
     accent: 'mint',
     image: null,
     summary:
-      'Flagship product and engineering builds alongside verified LITZ Tech internship training, Power BI & DAX certification, and Agentic AI webinar participation.',
+      'National symposium 1st Prize (TRENTECH 2026), Project Expo 2026, SIH 2026 field research, LITZ Tech DL/ML internship, and verified certifications from IIT Kanpur (NPTEL Elite), Microsoft/Simplilearn, and Brand Monk Academy.',
     details: {
-      integrityNote:
-        'Verified builds, LITZ Tech internship, Simplilearn certification, and Brand Monk Academy (NSDC) webinar details are listed below; hackathons remain a placeholder slot.',
+      integrityNote: null,
       verifiedHighlights: [
         {
-          badge: 'Flagship Build • 2026 – Present',
-          title: 'NexRide — Multi-Service Travel Tracking App',
-          org: 'Developer • Erode, Tamil Nadu',
+          badge: '1st Prize + Cash Award • TRENTECH 2026',
+          title: 'NexRide — National Paper Presentation Winner',
+          org: 'M.P. Nachimuthu M. Jaganathan Engineering College',
           description:
-            'Conceived and led from idea to prototype — spearheading user research, prioritized feature roadmapping, brand identity, pitch presentation, and UI/UX coordination.',
+            'Secured 1st Prize with teammate Harish BR presenting NexRide (nexride.co.in) at the TRENTECH 2026 National Level Students’ Technical Symposium.',
         },
         {
-          badge: 'Flagship Build • AI & IoT Systems',
-          title: 'Transit-IQ — Smart College Transport System',
-          org: 'AI, ESP32, RFID & Cloud Database',
+          badge: 'Project Expo 2026 • 21 Aug 2026',
+          title: 'Applications of AI in the Digital Era',
+          org: 'IEI Coimbatore & Sri Shakthi Institute of Engineering and Technology',
           description:
-            'Built an AI-powered Smart College Transport Management System with RFID student authentication, automated attendance, parent notifications, bus pass renewal, and real-time analytics.',
+            'Represented Nandha Engineering College presenting applied AI engineering concepts at Project Expo 2026 organized by The Institution of Engineers (India).',
         },
         {
-          badge: 'Blockchain & IoT Architecture',
-          title: 'Honey Chain — Honey Traceability System',
-          org: 'Agri-Tech Provenance & Telemetry',
+          badge: 'SIH 2026 & Flagship Systems',
+          title: 'Transit-IQ & Honey Chain Field Research',
+          org: 'ESP32, RFID, Cloud DB & Hari Bee Farm (Erode)',
           description:
-            'Designed a blockchain and IoT sensor traceability architecture tracking batch temperature, humidity, and verified apiary-to-retail origin.',
+            'Built Transit-IQ for smart campus transport and conducted SIH 2026 field research at Hari Bee Farm, Pollagoundapalayam to design tech-driven beekeeping traceability.',
         },
       ],
       milestoneSlots: [
+        {
+          isVerified: true,
+          category: 'NPTEL Elite — Forests & Management',
+          status: 'IIT Kanpur (SWAYAM) • Jan–Apr 2026',
+          meta: '73% Consolidated Score • Roll: NPTEL26BT23S654500685',
+          description:
+            'Earned Elite Certification in the 12-week IIT Kanpur course (Assignments: 23.13/25, Proctored Exam: 49.5/75).',
+        },
         {
           isVerified: true,
           category: 'Power BI Data Modeling with DAX',
@@ -324,6 +334,14 @@ export const JOURNEY_STOPS = [
           meta: '12 Oct 2026 • ID: 10879893',
           description:
             'Completed certified training in Power BI data modeling and DAX analytics.',
+        },
+        {
+          isVerified: true,
+          category: 'Power BI Data Modelling Basics',
+          status: 'Certification • Microsoft / Simplilearn SkillUP',
+          meta: '30 Sep 2026 • ID: 10815819',
+          description:
+            'Completed foundational training in data modelling, data analysis, and Power BI BI insights.',
         },
         {
           isVerified: true,
@@ -335,19 +353,11 @@ export const JOURNEY_STOPS = [
         },
         {
           isVerified: true,
-          category: 'LITZ Tech — DL & ML',
+          category: 'LITZ Tech — DL & ML Internship',
           status: 'Internship • Hopes, Coimbatore',
           meta: 'Deep Learning & Machine Learning',
           description:
             'Completed internship training focused on Deep Learning and Machine Learning at LITZ Tech.',
-        },
-        {
-          isVerified: false,
-          category: 'Hackathons',
-          status: 'Placeholder — Ready to Add',
-          meta: null,
-          description:
-            'Space reserved for hackathon sprints, pitch competitions, and prototype showcases.',
         },
       ],
     },

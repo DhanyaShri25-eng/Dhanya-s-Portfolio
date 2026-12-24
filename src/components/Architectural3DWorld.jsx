@@ -233,14 +233,59 @@ function createNameBoardTexture(num, label, sub, maxAniso = 4) {
   return tex;
 }
 
-function createPlazaTileTexture() {
+function createSkyTexture(isNight) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#c5cdd8';
+
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  if (isNight) {
+    // Deep starry night sky with subtle twilight horizon
+    grad.addColorStop(0.0, '#060b18');
+    grad.addColorStop(0.24, '#0f172e');
+    grad.addColorStop(0.4, '#1e2749');
+    grad.addColorStop(0.48, '#3d3457');
+    grad.addColorStop(0.52, '#5c465c');
+    grad.addColorStop(0.6, '#1c243d');
+    grad.addColorStop(1.0, '#0a101f');
+  } else {
+    // Bright, airy daytime pastel sky
+    grad.addColorStop(0.0, '#cfe0f2');
+    grad.addColorStop(0.28, '#dce7f4');
+    grad.addColorStop(0.45, '#eaeaf4');
+    grad.addColorStop(0.51, '#f4e6de');
+    grad.addColorStop(0.58, '#e3e9f2');
+    grad.addColorStop(1.0, '#d5dee9');
+  }
+  ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 512);
-  ctx.strokeStyle = 'rgba(15, 23, 42, 0.08)';
+
+  if (isNight) {
+    for (let i = 0; i < 110; i += 1) {
+      const sx = (Math.sin(i * 127.1) * 0.5 + 0.5) * 512;
+      const sy = (Math.sin(i * 311.7) * 0.5 + 0.5) * 195;
+      const sr = 0.6 + (i % 3) * 0.5;
+      ctx.fillStyle = `rgba(248, 250, 255, ${0.4 + (i % 5) * 0.12})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createPlazaTileTexture(isNight) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = isNight ? '#1c263b' : '#cdd6e2';
+  ctx.fillRect(0, 0, 512, 512);
+  ctx.strokeStyle = isNight ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)';
   ctx.lineWidth = 2;
   for (let i = 0; i <= 512; i += 128) {
     ctx.beginPath();
@@ -260,140 +305,329 @@ function createPlazaTileTexture() {
   return tex;
 }
 
-function createPomeranianDog() {
+/**
+ * Generates procedural high-detail surface maps (skin micro-grain, realistic iris/sclera eyes,
+ * natural hair strands, woven cotton dress & silk scarf, and plush puppy fur) for lifelike
+ * handcrafted collectible-toy realism without external asset dependencies.
+ */
+function createCollectibleDollTextures() {
+  const textures = [];
+
+  // 1. Realistic warm skin texture with subtle micro-grain & soft cheek blush
+  const skinCanvas = document.createElement('canvas');
+  skinCanvas.width = 256;
+  skinCanvas.height = 256;
+  const sCtx = skinCanvas.getContext('2d');
+  sCtx.fillStyle = '#d8a382';
+  sCtx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 3200; i += 1) {
+    const x = (Math.sin(i * 78.233) * 0.5 + 0.5) * 256;
+    const y = (Math.sin(i * 19.913) * 0.5 + 0.5) * 256;
+    sCtx.fillStyle = i % 2 === 0 ? 'rgba(255, 224, 200, 0.06)' : 'rgba(150, 95, 68, 0.05)';
+    sCtx.fillRect(x, y, 1.5, 1.5);
+  }
+  const skinTex = new THREE.CanvasTexture(skinCanvas);
+  skinTex.colorSpace = THREE.SRGBColorSpace;
+  textures.push(skinTex);
+
+  // 2. Detailed realistic human eye texture (sclera, dark-brown iris fibers, pupil)
+  const eyeCanvas = document.createElement('canvas');
+  eyeCanvas.width = 256;
+  eyeCanvas.height = 256;
+  const eCtx = eyeCanvas.getContext('2d');
+  eCtx.fillStyle = '#f6f4f2';
+  eCtx.fillRect(0, 0, 256, 256);
+  // Subtle sclera shading
+  const scleraGrad = eCtx.createRadialGradient(128, 128, 40, 128, 128, 128);
+  scleraGrad.addColorStop(0, 'rgba(255,255,255,0)');
+  scleraGrad.addColorStop(1, 'rgba(190,175,175,0.35)');
+  eCtx.fillStyle = scleraGrad;
+  eCtx.fillRect(0, 0, 256, 256);
+  // Iris
+  const irisGrad = eCtx.createRadialGradient(128, 128, 14, 128, 128, 56);
+  irisGrad.addColorStop(0, '#120c0a');
+  irisGrad.addColorStop(0.45, '#3b2419');
+  irisGrad.addColorStop(0.85, '#24150e');
+  irisGrad.addColorStop(1, '#120b08');
+  eCtx.fillStyle = irisGrad;
+  eCtx.beginPath();
+  eCtx.arc(128, 128, 56, 0, Math.PI * 2);
+  eCtx.fill();
+  // Fine radial iris fibers
+  for (let a = 0; a < 48; a += 1) {
+    const ang = (a / 48) * Math.PI * 2;
+    eCtx.strokeStyle = 'rgba(120, 82, 58, 0.35)';
+    eCtx.lineWidth = 1.5;
+    eCtx.beginPath();
+    eCtx.moveTo(128 + Math.cos(ang) * 20, 128 + Math.sin(ang) * 20);
+    eCtx.lineTo(128 + Math.cos(ang) * 52, 128 + Math.sin(ang) * 52);
+    eCtx.stroke();
+  }
+  // Deep pupil + tiny natural catchlight
+  eCtx.fillStyle = '#070709';
+  eCtx.beginPath();
+  eCtx.arc(128, 128, 24, 0, Math.PI * 2);
+  eCtx.fill();
+  eCtx.fillStyle = 'rgba(255,255,255,0.88)';
+  eCtx.beginPath();
+  eCtx.arc(142, 114, 7, 0, Math.PI * 2);
+  eCtx.fill();
+  const eyeTex = new THREE.CanvasTexture(eyeCanvas);
+  eyeTex.colorSpace = THREE.SRGBColorSpace;
+  textures.push(eyeTex);
+
+  // 3. Natural hair strand color + bump texture
+  const hairCanvas = document.createElement('canvas');
+  hairCanvas.width = 256;
+  hairCanvas.height = 256;
+  const hCtx = hairCanvas.getContext('2d');
+  hCtx.fillStyle = '#171413';
+  hCtx.fillRect(0, 0, 256, 256);
+  for (let x = 0; x < 256; x += 2) {
+    const lum = 18 + Math.floor((Math.sin(x * 0.7) * 0.5 + 0.5) * 22);
+    hCtx.fillStyle = `rgb(${lum + 4}, ${lum + 1}, ${lum})`;
+    hCtx.fillRect(x, 0, 1, 256);
+  }
+  const hairTex = new THREE.CanvasTexture(hairCanvas);
+  hairTex.wrapS = THREE.RepeatWrapping;
+  hairTex.wrapT = THREE.RepeatWrapping;
+  hairTex.repeat.set(3, 2);
+  hairTex.colorSpace = THREE.SRGBColorSpace;
+  textures.push(hairTex);
+
+  // 4. Finely woven cotton dress texture & soft silk pink scarf texture
+  const makeFabricTex = (baseHex, lineLight, lineDark) => {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 128; i += 3) {
+      ctx.fillStyle = lineLight;
+      ctx.fillRect(i, 0, 1, 128);
+      ctx.fillStyle = lineDark;
+      ctx.fillRect(0, i, 128, 1);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(6, 6);
+    t.colorSpace = THREE.SRGBColorSpace;
+    textures.push(t);
+    return t;
+  };
+  const dressTex = makeFabricTex('#f8f5f2', 'rgba(255,255,255,0.35)', 'rgba(180,170,165,0.08)');
+  const scarfTex = makeFabricTex('#ec97af', 'rgba(255,220,232,0.28)', 'rgba(170,70,100,0.09)');
+
+  // 5. Soft plush white puppy fur texture + bump map
+  const furCanvas = document.createElement('canvas');
+  furCanvas.width = 256;
+  furCanvas.height = 256;
+  const fCtx = furCanvas.getContext('2d');
+  fCtx.fillStyle = '#f8f6f1';
+  fCtx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2400; i += 1) {
+    const fx = (Math.sin(i * 41.3) * 0.5 + 0.5) * 256;
+    const fy = (Math.sin(i * 97.7) * 0.5 + 0.5) * 256;
+    fCtx.strokeStyle = i % 3 === 0 ? 'rgba(255,255,255,0.75)' : 'rgba(216,204,190,0.35)';
+    fCtx.lineWidth = 1.2;
+    fCtx.beginPath();
+    fCtx.moveTo(fx, fy);
+    fCtx.lineTo(fx + (Math.sin(i) * 2), fy + 6);
+    fCtx.stroke();
+  }
+  const furTex = new THREE.CanvasTexture(furCanvas);
+  furTex.wrapS = THREE.RepeatWrapping;
+  furTex.wrapT = THREE.RepeatWrapping;
+  furTex.repeat.set(3, 3);
+  furTex.colorSpace = THREE.SRGBColorSpace;
+  textures.push(furTex);
+
+  return { skinTex, eyeTex, hairTex, dressTex, scarfTex, furTex, textures };
+}
+
+function createPomeranianDog(dollTex) {
   const dog = new THREE.Group();
 
-  const whiteFur = new THREE.MeshStandardMaterial({ color: 0xfaf7f2, roughness: 0.72 });
-  const sandalFur = new THREE.MeshStandardMaterial({ color: 0xd8b17e, roughness: 0.72 });
-  const darkFeature = new THREE.MeshStandardMaterial({ color: 0x161b24, roughness: 0.25 });
-  const tongueMat = new THREE.MeshStandardMaterial({ color: 0xf199ad, roughness: 0.4 });
+  // Velvety plush fur materials with realistic sheen (no plastic look)
+  const whiteFur = new THREE.MeshPhysicalMaterial({
+    map: dollTex.furTex,
+    bumpMap: dollTex.furTex,
+    bumpScale: 0.018,
+    color: 0xfbf9f5,
+    roughness: 0.88,
+    sheen: 0.9,
+    sheenRoughness: 0.65,
+    sheenColor: new THREE.Color(0xffffff),
+  });
+  const warmCreamFur = new THREE.MeshPhysicalMaterial({
+    map: dollTex.furTex,
+    bumpMap: dollTex.furTex,
+    bumpScale: 0.015,
+    color: 0xe6d2b8,
+    roughness: 0.88,
+    sheen: 0.75,
+  });
+  const eyeGlossMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0b0d12,
+    roughness: 0.06,
+    clearcoat: 0.95,
+  });
+  const noseMat = new THREE.MeshStandardMaterial({
+    color: 0x16161a,
+    roughness: 0.35,
+    metalness: 0.05,
+  });
+  const tongueMat = new THREE.MeshStandardMaterial({ color: 0xe9839a, roughness: 0.45 });
+  const pawPadMat = new THREE.MeshStandardMaterial({ color: 0xc9a384, roughness: 0.7 });
 
   const bodyGroup = new THREE.Group();
   dog.add(bodyGroup);
 
-  // Fluffy white torso + warm sandal saddle on back
-  const torso = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 14), whiteFur);
-  torso.scale.set(0.92, 0.88, 1.32);
-  torso.position.set(0, 0.52, 0);
+  // Natural puppy torso proportions with soft plush fur volume
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.42, 14, 24), whiteFur);
+  torso.rotation.x = Math.PI / 2;
+  torso.scale.set(0.96, 1.0, 0.92);
+  torso.position.set(0, 0.48, 0.04);
   bodyGroup.add(torso);
 
-  const sandalBack = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 12), sandalFur);
-  sandalBack.scale.set(0.9, 0.65, 1.12);
-  sandalBack.position.set(0, 0.64, 0.04);
-  bodyGroup.add(sandalBack);
+  // Soft chest & shoulder fur puffs for natural fluffy silhouette
+  const chestPuff = new THREE.Mesh(new THREE.SphereGeometry(0.255, 22, 18), whiteFur);
+  chestPuff.scale.set(0.96, 0.98, 0.9);
+  chestPuff.position.set(0, 0.54, -0.22);
+  bodyGroup.add(chestPuff);
 
-  // Signature fluffy Pomeranian chest ruff (white + sandal highlights)
-  const ruff = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 14), whiteFur);
-  ruff.scale.set(1.05, 0.96, 0.85);
-  ruff.position.set(0, 0.62, -0.34);
-  bodyGroup.add(ruff);
+  // Subtle layered fluff tufts around chest & haunches
+  [
+    [-0.14, 0.52, -0.3],
+    [0.14, 0.52, -0.3],
+    [0, 0.45, -0.34],
+    [-0.16, 0.5, 0.22],
+    [0.16, 0.5, 0.22],
+  ].forEach(([tx, ty, tz]) => {
+    const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 12), whiteFur);
+    tuft.position.set(tx, ty, tz);
+    bodyGroup.add(tuft);
+  });
 
-  // Articulated Head Group for natural gaze stabilization while running
+  // Realistic Fluffy Puppy Head (natural proportions, soft cheek fur)
   const headGroup = new THREE.Group();
-  headGroup.position.set(0, 0.84, -0.46);
+  headGroup.position.set(0, 0.78, -0.34);
   bodyGroup.add(headGroup);
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 16), whiteFur);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.245, 24, 22), whiteFur);
+  head.scale.set(1.02, 0.96, 1.0);
   headGroup.add(head);
 
-  // Sandal crown/cheek patches
-  const crown = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), sandalFur);
-  crown.scale.set(1.02, 0.75, 0.9);
-  crown.position.set(0, 0.1, 0.01);
-  headGroup.add(crown);
+  // Fluffy cheek puffs preserving its cute expression
+  [-0.15, 0.15].forEach((cx) => {
+    const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 12), whiteFur);
+    cheek.position.set(cx, -0.04, -0.08);
+    headGroup.add(cheek);
+  });
 
-  // Cute snout / muzzle
-  const snout = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), whiteFur);
-  snout.scale.set(1.0, 0.82, 1.15);
-  snout.position.set(0, -0.07, -0.25);
+  // Soft natural puppy muzzle
+  const snout = new THREE.Mesh(new THREE.SphereGeometry(0.095, 18, 16), whiteFur);
+  snout.scale.set(1.05, 0.84, 1.15);
+  snout.position.set(0, -0.06, -0.21);
   headGroup.add(snout);
 
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), darkFeature);
-  nose.position.set(0, -0.04, -0.36);
+  // Small realistic textured black nose
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.033, 14, 12), noseMat);
+  nose.scale.set(1.25, 0.88, 0.9);
+  nose.position.set(0, -0.028, -0.31);
   headGroup.add(nose);
 
-  const tongue = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.02, 0.07), tongueMat);
-  tongue.rotation.x = 0.35;
-  tongue.position.set(0, -0.13, -0.31);
+  const tongue = new THREE.Mesh(new THREE.CapsuleGeometry(0.017, 0.026, 6, 10), tongueMat);
+  tongue.rotation.x = 0.52;
+  tongue.position.set(0, -0.105, -0.265);
   headGroup.add(tongue);
 
-  // Glossy dark eyes
-  const eyeGeo = new THREE.SphereGeometry(0.036, 10, 10);
-  const leftEye = new THREE.Mesh(eyeGeo, darkFeature);
-  leftEye.position.set(-0.1, 0.03, -0.26);
-  const rightEye = new THREE.Mesh(eyeGeo, darkFeature);
-  rightEye.position.set(0.1, 0.03, -0.26);
-  headGroup.add(leftEye, rightEye);
+  // Realistic glossy black puppy eyes (natural size, subtle lid rim, no cartoon dots)
+  [-0.092, 0.092].forEach((ex) => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.034, 16, 14), eyeGlossMat);
+    eye.position.set(ex, 0.028, -0.222);
+    headGroup.add(eye);
+  });
 
-  // Pointed triangular Pomeranian ears (articulated for bounce)
-  const earGeo = new THREE.ConeGeometry(0.095, 0.22, 8);
-  const leftEar = new THREE.Mesh(earGeo, sandalFur);
-  leftEar.position.set(-0.16, 0.25, 0.04);
-  leftEar.rotation.z = 0.2;
-  const rightEar = new THREE.Mesh(earGeo, sandalFur);
-  rightEar.position.set(0.16, 0.25, 0.04);
-  rightEar.rotation.z = -0.2;
-  headGroup.add(leftEar, rightEar);
+  // Natural furred upright puppy ears
+  const makeEar = (side) => {
+    const earGroup = new THREE.Group();
+    earGroup.position.set(side * 0.145, 0.2, 0.01);
+    earGroup.rotation.z = side * -0.22;
 
-  // Fluffy curled-over-the-back tail (sandal base + white plume tip)
+    const outer = new THREE.Mesh(new THREE.ConeGeometry(0.082, 0.18, 14), whiteFur);
+    outer.position.y = 0.075;
+    const inner = new THREE.Mesh(new THREE.ConeGeometry(0.046, 0.11, 12), warmCreamFur);
+    inner.position.set(0, 0.055, -0.025);
+
+    earGroup.add(outer, inner);
+    headGroup.add(earGroup);
+    return earGroup;
+  };
+  const leftEar = makeEar(-1);
+  const rightEar = makeEar(1);
+
+  // Fluffy Plume Tail
   const tailGroup = new THREE.Group();
-  tailGroup.position.set(0, 0.72, 0.44);
-  const tailBase = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), sandalFur);
-  tailBase.scale.set(0.95, 1.15, 0.95);
-  tailBase.position.set(0, 0.14, -0.08);
-  const tailTip = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), whiteFur);
-  tailTip.position.set(0, 0.28, -0.2);
+  tailGroup.position.set(0, 0.62, 0.34);
+  const tailBase = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 14), whiteFur);
+  tailBase.position.set(0, 0.09, -0.05);
+  const tailTip = new THREE.Mesh(new THREE.SphereGeometry(0.125, 16, 14), whiteFur);
+  tailTip.position.set(0, 0.2, -0.15);
   tailGroup.add(tailBase, tailTip);
   bodyGroup.add(tailGroup);
 
-  // 4 Articulated 2-segment Fluffy Legs (upper + knee/hock + sandal paw)
-  const upperLegGeo = new THREE.CylinderGeometry(0.072, 0.058, 0.19, 10);
-  const lowerLegGeo = new THREE.CylinderGeometry(0.056, 0.046, 0.17, 10);
-  const pawGeo = new THREE.SphereGeometry(0.068, 10, 10);
-
+  // 4 Natural Proportioned Fluffy Legs with Tiny Sculpted Paws
   const makeLeg = (lx, lz) => {
     const upper = new THREE.Group();
-    upper.position.set(lx, 0.36, lz);
+    upper.position.set(lx, 0.33, lz);
 
-    const upperMesh = new THREE.Mesh(upperLegGeo, whiteFur);
-    upperMesh.position.y = -0.095;
+    const upperMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.1, 10, 14), whiteFur);
+    upperMesh.position.y = -0.085;
     upper.add(upperMesh);
 
     const lower = new THREE.Group();
-    lower.position.set(0, -0.18, 0);
+    lower.position.set(0, -0.16, 0);
     upper.add(lower);
 
-    const lowerMesh = new THREE.Mesh(lowerLegGeo, whiteFur);
-    lowerMesh.position.y = -0.085;
-    const pawMesh = new THREE.Mesh(pawGeo, sandalFur);
-    pawMesh.scale.set(1.0, 0.72, 1.25);
-    pawMesh.position.set(0, -0.17, -0.02);
-    lower.add(lowerMesh, pawMesh);
+    const lowerMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.08, 10, 14), whiteFur);
+    lowerMesh.position.y = -0.065;
 
+    const pawMesh = new THREE.Mesh(new THREE.SphereGeometry(0.056, 14, 12), whiteFur);
+    pawMesh.scale.set(1.05, 0.68, 1.25);
+    pawMesh.position.set(0, -0.145, -0.02);
+
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), pawPadMat);
+    pad.scale.set(1.0, 0.35, 1.1);
+    pad.position.set(0, -0.165, -0.02);
+
+    lower.add(lowerMesh, pawMesh, pad);
     dog.add(upper);
     return { upper, lower };
   };
 
-  const flLeg = makeLeg(-0.18, -0.28);
-  const frLeg = makeLeg(0.18, -0.28);
-  const blLeg = makeLeg(-0.18, 0.28);
-  const brLeg = makeLeg(0.18, 0.28);
+  const flLeg = makeLeg(-0.14, -0.18);
+  const frLeg = makeLeg(0.14, -0.18);
+  const blLeg = makeLeg(-0.14, 0.2);
+  const brLeg = makeLeg(0.14, 0.2);
 
-  // Cute blush-pink collar + gold leash attachment ring around neck
-  const collarMat = new THREE.MeshStandardMaterial({ color: 0xe3849e, roughness: 0.4 });
+  // Neat pink collar + gold charm ring
+  const collarMat = new THREE.MeshStandardMaterial({ color: 0xe37c9c, roughness: 0.48 });
   const collarGoldMat = new THREE.MeshStandardMaterial({
-    color: 0xe2be68,
-    roughness: 0.25,
-    metalness: 0.7,
+    color: 0xe5c165,
+    roughness: 0.24,
+    metalness: 0.78,
   });
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.036, 8, 22), collarMat);
-  collar.rotation.x = Math.PI / 2 - 0.35;
-  collar.position.set(0, 0.72, -0.32);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.026, 10, 26), collarMat);
+  collar.rotation.x = Math.PI / 2 - 0.32;
+  collar.position.set(0, 0.64, -0.24);
   bodyGroup.add(collar);
 
   const collarAnchor = new THREE.Object3D();
-  collarAnchor.position.set(0, 0.85, -0.22);
-  const collarRing = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 8, 14), collarGoldMat);
+  collarAnchor.position.set(0, 0.74, -0.17);
+  const collarRing = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.008, 8, 14), collarGoldMat);
   collarRing.rotation.y = Math.PI / 2;
   collarAnchor.add(collarRing);
   bodyGroup.add(collarAnchor);
@@ -414,246 +648,256 @@ function createPomeranianDog() {
 }
 
 /**
- * Creates a sculpted 3D satin candle-wax statue resembling Dhanya
- * (glasses, long dark hair, pastel cream-pink kurta, blush-pink dupatta, subtle gold jewelry)
- * cradling the white & sandal Pomeranian dog in her arms while running with articulated legs.
+ * Creates a lifelike, finely crafted 3D fashion-doll figurine resembling Dhanya:
+ * natural human proportions, realistic skin grain, detailed iris/sclera eyes,
+ * black round glasses, center-parted natural hair strands, white tailored dress,
+ * draped pink scarf, and white shoes.
  */
-function createDhanyaCandleStatue(dog) {
+function createDhanyaCandleStatue(dollTex) {
   const root = new THREE.Group();
 
-  // Satin candle-wax sculpted materials (warm luminous wax finish)
-  const waxSkinMat = new THREE.MeshPhysicalMaterial({
-    color: 0xd9a786,
-    roughness: 0.36,
-    metalness: 0.02,
-    clearcoat: 0.32,
-    clearcoatRoughness: 0.4,
-    emissive: 0x2b170e,
-    emissiveIntensity: 0.14,
+  // Natural matte-velvet skin (avoids plastic shine)
+  const skinMat = new THREE.MeshPhysicalMaterial({
+    map: dollTex.skinTex,
+    roughness: 0.64,
+    metalness: 0.0,
+    sheen: 0.32,
+    sheenRoughness: 0.75,
+    sheenColor: new THREE.Color(0xffe2cc),
+    clearcoat: 0.04,
   });
-  const waxHairMat = new THREE.MeshPhysicalMaterial({
-    color: 0x1b191e,
-    roughness: 0.42,
-    clearcoat: 0.25,
-    clearcoatRoughness: 0.45,
+  // Silky natural hair strand material
+  const hairMat = new THREE.MeshPhysicalMaterial({
+    map: dollTex.hairTex,
+    bumpMap: dollTex.hairTex,
+    bumpScale: 0.014,
+    color: 0x1e1a18,
+    roughness: 0.48,
+    sheen: 0.65,
+    sheenRoughness: 0.45,
+    sheenColor: new THREE.Color(0x524640),
   });
-  const waxKurtaMat = new THREE.MeshPhysicalMaterial({
-    color: 0xf7efe9,
-    roughness: 0.4,
-    clearcoat: 0.25,
-    clearcoatRoughness: 0.45,
-    emissive: 0x1c1512,
-    emissiveIntensity: 0.08,
+  // Finely woven white cotton dress
+  const dressMat = new THREE.MeshPhysicalMaterial({
+    map: dollTex.dressTex,
+    bumpMap: dollTex.dressTex,
+    bumpScale: 0.008,
+    color: 0xfaf7f4,
+    roughness: 0.82,
+    sheen: 0.45,
+    sheenRoughness: 0.7,
   });
-  const waxDupattaMat = new THREE.MeshPhysicalMaterial({
-    color: 0xf1a9ba,
-    roughness: 0.38,
-    clearcoat: 0.28,
-    clearcoatRoughness: 0.4,
-    emissive: 0x2c1118,
-    emissiveIntensity: 0.12,
+  // Soft woven pink scarf
+  const scarfMat = new THREE.MeshPhysicalMaterial({
+    map: dollTex.scarfTex,
+    bumpMap: dollTex.scarfTex,
+    bumpScale: 0.007,
+    color: 0xef9ab2,
+    roughness: 0.72,
+    sheen: 0.6,
+    sheenRoughness: 0.55,
   });
-  const yokeMat = new THREE.MeshStandardMaterial({
-    color: 0xe3849e,
-    roughness: 0.42,
+  const eyeMat = new THREE.MeshPhysicalMaterial({
+    map: dollTex.eyeTex,
+    roughness: 0.08,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.08,
   });
   const goldMat = new THREE.MeshStandardMaterial({
-    color: 0xe2be68,
+    color: 0xe6bf65,
     roughness: 0.25,
-    metalness: 0.72,
+    metalness: 0.8,
   });
   const glassesMat = new THREE.MeshStandardMaterial({
-    color: 0x3b2c2a,
+    color: 0x141418,
     roughness: 0.28,
-    metalness: 0.65,
+    metalness: 0.55,
   });
   const lensMat = new THREE.MeshPhysicalMaterial({
-    color: 0xe2f0ff,
-    roughness: 0.08,
+    color: 0xe8f4ff,
+    roughness: 0.05,
     transparent: true,
-    opacity: 0.28,
+    opacity: 0.18,
   });
-  const darkEyeMat = new THREE.MeshStandardMaterial({ color: 0x14171f, roughness: 0.2 });
-  const lipMat = new THREE.MeshStandardMaterial({ color: 0xb86d6b, roughness: 0.4 });
-  const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45 });
-  const soleMat = new THREE.MeshStandardMaterial({ color: 0xd9be93, roughness: 0.6 });
+  const lipMat = new THREE.MeshStandardMaterial({ color: 0xb66967, roughness: 0.52 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.48 });
+  const soleMat = new THREE.MeshStandardMaterial({ color: 0xe2dcd4, roughness: 0.68 });
 
   const bodyPivot = new THREE.Group();
   root.add(bodyPivot);
 
-  // Pelvis & Torso Group (centered at hip height y = 1.12)
+  // Pelvis & Torso Group (natural 1:7.5 fashion-doll proportions, hip y = 1.04)
   const torsoGroup = new THREE.Group();
-  torsoGroup.position.set(0, 1.12, 0);
+  torsoGroup.position.set(0, 1.04, 0);
   bodyPivot.add(torsoGroup);
 
-  // Kurta Torso
-  const upperTorso = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.185, 0.155, 0.56, 16),
-    waxKurtaMat
-  );
-  upperTorso.scale.set(1.18, 1.0, 0.76);
-  upperTorso.position.set(0, 0.3, 0);
-  torsoGroup.add(upperTorso);
+  // Finely tailored white dress (LatheGeometry with subtle waist cinch & natural skirt flare)
+  const dressProfile = [
+    new THREE.Vector2(0.0, -0.26),
+    new THREE.Vector2(0.24, -0.26),
+    new THREE.Vector2(0.2, -0.04),
+    new THREE.Vector2(0.14, 0.14),
+    new THREE.Vector2(0.165, 0.38),
+    new THREE.Vector2(0.175, 0.54),
+    new THREE.Vector2(0.07, 0.6),
+    new THREE.Vector2(0.0, 0.6),
+  ];
+  const dressGeo = new THREE.LatheGeometry(dressProfile, 32);
+  const dressMesh = new THREE.Mesh(dressGeo, dressMat);
+  dressMesh.scale.set(1.12, 1.0, 0.76);
+  torsoGroup.add(dressMesh);
 
-  // Embroidered pink chest yoke patch (from her photo)
-  const yoke = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.18, 0.03), yokeMat);
-  yoke.position.set(0, 0.4, -0.125);
-  torsoGroup.add(yoke);
+  // Subtle stitched waist seam & collar trim
+  const waistTrim = new THREE.Mesh(new THREE.TorusGeometry(0.144, 0.008, 8, 28), dressMat);
+  waistTrim.rotation.x = Math.PI / 2;
+  waistTrim.scale.set(1.12, 0.76, 1.0);
+  waistTrim.position.set(0, 0.14, 0);
+  torsoGroup.add(waistTrim);
 
-  // Flared Kurta Skirt Hem (front & back panels leaving room for leg stride)
-  const skirtFront = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.165, 0.24, 0.36, 16, 1, false, -Math.PI * 0.45, Math.PI * 0.9),
-    waxKurtaMat
-  );
-  skirtFront.scale.set(1.18, 1, 0.8);
-  skirtFront.rotation.y = Math.PI;
-  skirtFront.position.set(0, -0.1, 0);
-  torsoGroup.add(skirtFront);
+  // Crafted draped pink scarf across shoulders & chest
+  const sashShape = new THREE.Shape();
+  sashShape.moveTo(-0.17, 0.59);
+  sashShape.quadraticCurveTo(-0.03, 0.32, 0.18, 0.13);
+  sashShape.lineTo(0.21, 0.21);
+  sashShape.quadraticCurveTo(0.03, 0.39, -0.11, 0.6);
+  sashShape.closePath();
+  const sashGeo = new THREE.ExtrudeGeometry(sashShape, {
+    depth: 0.02,
+    bevelEnabled: true,
+    bevelThickness: 0.007,
+    bevelSize: 0.007,
+    bevelSegments: 2,
+    curveSegments: 18,
+  });
+  const frontSash = new THREE.Mesh(sashGeo, scarfMat);
+  frontSash.position.set(0, 0, -0.15);
+  torsoGroup.add(frontSash);
 
-  const skirtBack = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.165, 0.24, 0.36, 16, 1, false, -Math.PI * 0.45, Math.PI * 0.9),
-    waxKurtaMat
-  );
-  skirtBack.scale.set(1.18, 1, 0.8);
-  skirtBack.position.set(0, -0.1, 0);
-  torsoGroup.add(skirtBack);
-
-  // Blush-Pink Draped Dupatta over shoulders and across chest
-  const chestDrape = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.058, 10, 22, Math.PI * 1.15), waxDupattaMat);
-  chestDrape.rotation.z = Math.PI * 0.92;
-  chestDrape.rotation.x = 0.45;
-  chestDrape.position.set(0, 0.47, -0.04);
-  torsoGroup.add(chestDrape);
-
-  const leftShoulderWrap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), waxDupattaMat);
-  leftShoulderWrap.scale.set(1.05, 0.75, 1.35);
-  leftShoulderWrap.position.set(-0.21, 0.56, 0.01);
-  const rightShoulderWrap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), waxDupattaMat);
-  rightShoulderWrap.scale.set(1.05, 0.75, 1.35);
-  rightShoulderWrap.position.set(0.21, 0.56, 0.01);
-  torsoGroup.add(leftShoulderWrap, rightShoulderWrap);
-
-  // Flowing back dupatta tails
+  // Flowing back scarf tails
   const makeScarfTail = (xPos) => {
     const tailPivot = new THREE.Group();
-    tailPivot.position.set(xPos, 0.54, 0.12);
-    const tailMesh = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.62, 0.035), waxDupattaMat);
-    tailMesh.position.set(0, -0.3, 0.02);
+    tailPivot.position.set(xPos, 0.57, 0.11);
+    const tailMesh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.58, 0.02), scarfMat);
+    tailMesh.position.set(0, -0.28, 0.02);
     tailPivot.add(tailMesh);
     torsoGroup.add(tailPivot);
     return tailPivot;
   };
-  const dupattaLeftTail = makeScarfTail(-0.17);
-  const dupattaRightTail = makeScarfTail(0.17);
+  const dupattaLeftTail = makeScarfTail(-0.145);
+  const dupattaRightTail = makeScarfTail(0.145);
 
-  // Delicate gold chain on neckline
-  const goldChain = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.008, 8, 20), goldMat);
-  goldChain.rotation.x = Math.PI / 2 - 0.35;
-  goldChain.position.set(0, 0.59, -0.04);
+  // Delicate gold chain
+  const goldChain = new THREE.Mesh(new THREE.TorusGeometry(0.074, 0.0055, 8, 22), goldMat);
+  goldChain.rotation.x = Math.PI / 2 - 0.32;
+  goldChain.position.set(0, 0.58, -0.02);
   torsoGroup.add(goldChain);
 
-  // Sculpted Neck & Articulated Head
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.072, 0.16, 12), waxSkinMat);
-  neck.position.set(0, 0.65, 0);
+  // Natural Neck & Lifelike Fashion-Doll Head
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.056, 0.15, 16), skinMat);
+  neck.position.set(0, 0.64, 0);
   torsoGroup.add(neck);
 
   const headGroup = new THREE.Group();
   headGroup.position.set(0, 0.86, 0);
   torsoGroup.add(headGroup);
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.195, 20, 18), waxSkinMat);
+  // Sculpted natural oval head with gentle jawline
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.175, 28, 24), skinMat);
   head.scale.set(0.92, 1.08, 0.96);
   headGroup.add(head);
 
-  // Subtle nose bridge
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.065, 8), waxSkinMat);
-  nose.rotation.x = -Math.PI * 0.4;
-  nose.position.set(0, -0.01, -0.195);
+  // Sculpted natural nose
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.017, 0.048, 10), skinMat);
+  nose.rotation.x = -Math.PI * 0.42;
+  nose.position.set(0, -0.01, -0.168);
   headGroup.add(nose);
 
-  // Warm soft smile
-  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.009, 8, 14, Math.PI), lipMat);
-  smile.rotation.z = Math.PI;
-  smile.position.set(0, -0.072, -0.175);
-  headGroup.add(smile);
+  // Natural soft lips
+  const upperLip = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.005, 8, 14, Math.PI), lipMat);
+  upperLip.rotation.z = Math.PI;
+  upperLip.position.set(0, -0.068, -0.154);
+  headGroup.add(upperLip);
 
-  // Expressive Eyes & Eyebrows
-  const eyeGeo = new THREE.SphereGeometry(0.021, 10, 10);
-  const browGeo = new THREE.BoxGeometry(0.056, 0.011, 0.014);
-  [-0.066, 0.066].forEach((ex) => {
-    const eye = new THREE.Mesh(eyeGeo, darkEyeMat);
-    eye.position.set(ex, 0.026, -0.174);
-    const brow = new THREE.Mesh(browGeo, waxHairMat);
-    brow.position.set(ex, 0.066, -0.174);
+  // Detailed Realistic Eyes (iris/pupil/sclera texture rotated to face -Z) + Natural Eyebrows
+  [-0.056, 0.056].forEach((ex) => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 18, 16), eyeMat);
+    eye.rotation.y = Math.PI / 2;
+    eye.position.set(ex, 0.02, -0.152);
+
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.007, 0.008), hairMat);
+    brow.position.set(ex, 0.056, -0.156);
     brow.rotation.z = ex < 0 ? 0.08 : -0.08;
+
     headGroup.add(eye, brow);
   });
 
   // Small gold stud earrings
-  [-0.18, 0.18].forEach((earX) => {
-    const stud = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), goldMat);
-    stud.position.set(earX, -0.03, -0.01);
+  [-0.162, 0.162].forEach((earX) => {
+    const stud = new THREE.Mesh(new THREE.SphereGeometry(0.013, 10, 10), goldMat);
+    stud.position.set(earX, -0.028, -0.01);
     headGroup.add(stud);
   });
 
-  // Delicate Wire-Rim Glasses (matching her photo!)
-  const rimGeo = new THREE.TorusGeometry(0.048, 0.0065, 8, 22);
-  const lensGeo = new THREE.CircleGeometry(0.046, 18);
-  [-0.068, 0.068].forEach((gx) => {
+  // Exact Black Round Glasses
+  const rimGeo = new THREE.TorusGeometry(0.044, 0.0048, 8, 26);
+  const lensGeo = new THREE.CircleGeometry(0.042, 22);
+  [-0.058, 0.058].forEach((gx) => {
     const rim = new THREE.Mesh(rimGeo, glassesMat);
-    rim.position.set(gx, 0.024, -0.198);
+    rim.position.set(gx, 0.02, -0.182);
     const lens = new THREE.Mesh(lensGeo, lensMat);
     lens.rotation.y = Math.PI;
-    lens.position.set(gx, 0.024, -0.197);
-    const temple = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.008, 0.16), glassesMat);
-    temple.position.set(gx < 0 ? -0.125 : 0.125, 0.03, -0.12);
+    lens.position.set(gx, 0.02, -0.181);
+    const temple = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.005, 0.15), glassesMat);
+    temple.position.set(gx < 0 ? -0.108 : 0.108, 0.024, -0.11);
     headGroup.add(rim, lens, temple);
   });
-  const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.008, 0.008), glassesMat);
-  bridge.position.set(0, 0.03, -0.2);
+  const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.005, 0.005), glassesMat);
+  bridge.position.set(0, 0.024, -0.184);
   headGroup.add(bridge);
 
-  // Sculpted Dark Center-Parted Hair + Flowing Back Hair
-  const hairCrown = new THREE.Mesh(new THREE.SphereGeometry(0.205, 18, 16), waxHairMat);
-  hairCrown.scale.set(0.96, 1.08, 1.0);
-  hairCrown.position.set(0, 0.03, 0.025);
+  // Natural Center-Parted Dark Hair with Layered Strands
+  const hairCrown = new THREE.Mesh(new THREE.SphereGeometry(0.184, 28, 24), hairMat);
+  hairCrown.scale.set(0.95, 1.09, 1.01);
+  hairCrown.position.set(0, 0.025, 0.024);
   headGroup.add(hairCrown);
 
-  const leftBang = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 10), waxHairMat);
-  leftBang.scale.set(0.7, 1.45, 0.9);
-  leftBang.position.set(-0.12, 0.05, -0.08);
-  leftBang.rotation.z = 0.25;
-  const rightBang = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 10), waxHairMat);
-  rightBang.scale.set(0.7, 1.45, 0.9);
-  rightBang.position.set(0.12, 0.05, -0.08);
-  rightBang.rotation.z = -0.25;
-  headGroup.add(leftBang, rightBang);
+  // Natural parted front waves framing temples
+  [-1, 1].forEach((side) => {
+    const wave = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.16, 10, 14), hairMat);
+    wave.position.set(side * 0.145, -0.01, -0.055);
+    wave.rotation.z = side * -0.16;
+    wave.rotation.x = -0.1;
+    headGroup.add(wave);
+  });
 
+  // Layered flowing long back hair
   const hairBackGroup = new THREE.Group();
-  hairBackGroup.position.set(0, -0.02, 0.13);
-  const hairPlume = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.105, 0.56, 14), waxHairMat);
-  hairPlume.scale.set(1.22, 1, 0.65);
-  hairPlume.position.set(0, -0.26, 0.03);
-  hairBackGroup.add(hairPlume);
+  hairBackGroup.position.set(0, -0.01, 0.125);
+  const hairLayerMain = new THREE.Mesh(new THREE.CapsuleGeometry(0.125, 0.44, 14, 22), hairMat);
+  hairLayerMain.scale.set(1.2, 1.0, 0.52);
+  hairLayerMain.position.set(0, -0.26, 0.02);
+  hairBackGroup.add(hairLayerMain);
   headGroup.add(hairBackGroup);
 
-  // Articulated Running Arms: Left arm swings naturally, Right arm holds the leash handle
+  // Realistic Fashion-Doll Arms
   const makeArm = (side) => {
     const shoulder = new THREE.Group();
-    shoulder.position.set(side * 0.25, 0.54, 0);
+    shoulder.position.set(side * 0.21, 0.52, 0);
+    shoulder.rotation.z = side * 0.18;
 
-    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.054, 0.28, 12), waxKurtaMat);
-    sleeve.position.y = -0.13;
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.17, 10, 16), dressMat);
+    sleeve.position.y = -0.11;
     shoulder.add(sleeve);
 
     const elbow = new THREE.Group();
-    elbow.position.set(0, -0.26, 0);
+    elbow.position.set(0, -0.23, 0);
     shoulder.add(elbow);
 
-    const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.036, 0.26, 12), waxSkinMat);
-    forearm.position.y = -0.12;
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.044, 10, 10), waxSkinMat);
-    hand.position.y = -0.26;
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.034, 0.17, 10, 16), skinMat);
+    forearm.position.y = -0.11;
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 12), skinMat);
+    hand.scale.set(0.85, 1.15, 0.78);
+    hand.position.y = -0.23;
     elbow.add(forearm, hand);
 
     torsoGroup.add(shoulder);
@@ -665,51 +909,54 @@ function createDhanyaCandleStatue(dog) {
 
   // Leash handle loop & anchor in her right hand
   const leashGripAnchor = new THREE.Object3D();
-  leashGripAnchor.position.set(0, -0.27, -0.02);
-  const handleMat = new THREE.MeshStandardMaterial({ color: 0x8b6b4a, roughness: 0.45 });
-  const leashHandle = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.011, 8, 16), handleMat);
+  leashGripAnchor.position.set(0, -0.24, -0.02);
+  const handleMat = new THREE.MeshStandardMaterial({ color: 0x7d5d3f, roughness: 0.45 });
+  const leashHandle = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.009, 8, 16), handleMat);
   leashHandle.rotation.y = Math.PI / 2;
   leashGripAnchor.add(leashHandle);
   rightArm.elbow.add(leashGripAnchor);
 
-  // Rest pose for right arm holding the leash toward the dog on her right side
   rightArm.shoulder.rotation.x = 0.42;
-  rightArm.shoulder.rotation.z = 0.14;
+  rightArm.shoulder.rotation.z = 0.22;
   rightArm.elbow.rotation.x = 0.68;
+  leftArm.elbow.rotation.x = 0.45;
 
-  leftArm.elbow.rotation.x = 0.55;
-
-  // Articulated 2-Segment Running Legs (Hip -> Thigh -> Knee -> Shin -> Sneaker)
+  // Articulated 2-Segment Running Legs with Tailored White Trousers & White Shoes
   const makeHumanLeg = (hipX) => {
     const upper = new THREE.Group();
-    upper.position.set(hipX, 1.12, 0);
+    upper.position.set(hipX, 1.04, 0);
 
-    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.074, 0.54, 12), waxKurtaMat);
-    thigh.position.y = -0.27;
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.36, 10, 16), dressMat);
+    thigh.position.y = -0.25;
     upper.add(thigh);
 
     const lower = new THREE.Group();
-    lower.position.set(0, -0.54, 0);
+    lower.position.set(0, -0.5, 0);
     upper.add(lower);
 
-    const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.052, 0.48, 12), waxKurtaMat);
-    shin.position.y = -0.24;
+    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.34, 10, 16), dressMat);
+    shin.position.y = -0.23;
 
-    const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.044, 0.07, 10), waxSkinMat);
-    ankle.position.y = -0.49;
+    const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.036, 0.06, 12), skinMat);
+    ankle.position.y = -0.45;
 
-    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.075, 0.24), shoeMat);
-    shoe.position.set(0, -0.54, -0.04);
-    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.025, 0.25), soleMat);
-    sole.position.set(0, -0.58, -0.04);
+    const shoe = new THREE.Mesh(new THREE.CapsuleGeometry(0.054, 0.12, 8, 14), shoeMat);
+    shoe.rotation.x = Math.PI / 2;
+    shoe.scale.set(1.0, 1.0, 0.74);
+    shoe.position.set(0, -0.49, -0.04);
+
+    const sole = new THREE.Mesh(new THREE.CapsuleGeometry(0.057, 0.125, 6, 14), soleMat);
+    sole.rotation.x = Math.PI / 2;
+    sole.scale.set(1.0, 1.0, 0.32);
+    sole.position.set(0, -0.52, -0.04);
 
     lower.add(shin, ankle, shoe, sole);
     bodyPivot.add(upper);
     return { upper, lower };
   };
 
-  const leftLeg = makeHumanLeg(-0.115);
-  const rightLeg = makeHumanLeg(0.115);
+  const leftLeg = makeHumanLeg(-0.095);
+  const rightLeg = makeHumanLeg(0.095);
 
   return {
     root,
@@ -727,65 +974,81 @@ function createDhanyaCandleStatue(dog) {
   };
 }
 
-export default function Architectural3DWorld({ depthRef, zoneLabelRef }) {
+export default function Architectural3DWorld({ depthRef, zoneLabelRef, isNight = false }) {
   const hostRef = useRef(null);
+  const themeUpdaterRef = useRef(null);
+  const initialNightRef = useRef(isNight);
+
+  useEffect(() => {
+    if (themeUpdaterRef.current) {
+      themeUpdaterRef.current(isNight);
+    }
+  }, [isNight]);
 
   useEffect(() => {
     const container = hostRef.current;
     if (!container) return undefined;
 
-    let renderer;
+    let cleanupFn;
     try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        powerPreference: 'high-performance',
-      });
-    } catch {
-      return undefined;
-    }
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          powerPreference: 'high-performance',
+        });
+      } catch {
+        return undefined;
+      }
 
+    const startNight = initialNightRef.current;
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
-    renderer.setClearColor(0xcbd3de, 1);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setClearColor(startNight ? 0x0f172a : 0xdbe3ee, 1);
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xcbd3de, 0.0072);
+    scene.fog = new THREE.FogExp2(startNight ? 0x162038 : 0xdce4ef, 0.0068);
 
     const camera = new THREE.PerspectiveCamera(52, width / height, 0.3, 520);
     camera.position.set(0, 3.0, 26);
 
-    // Soft Architectural Lighting
-    scene.add(new THREE.AmbientLight(0xf1f5f9, 1.05));
-    const sunLight = new THREE.DirectionalLight(0xfff7ed, 1.35);
-    sunLight.position.set(18, 36, 28);
+    // Day / Night Adaptive Architectural Lighting
+    const ambientLight = new THREE.AmbientLight(startNight ? 0x94add9 : 0xf8fafc, startNight ? 0.65 : 1.08);
+    scene.add(ambientLight);
+    const sunLight = new THREE.DirectionalLight(startNight ? 0xc2d6ff : 0xfff7ed, startNight ? 0.92 : 1.32);
+    sunLight.position.set(18, startNight ? 24 : 34, 28);
     scene.add(sunLight);
 
-    const coolFill = new THREE.DirectionalLight(0xcbd5e1, 0.7);
+    const coolFill = new THREE.DirectionalLight(startNight ? 0x627eb5 : 0xd8e2f0, startNight ? 0.65 : 0.72);
     coolFill.position.set(-22, 16, -20);
     scene.add(coolFill);
 
-    // Seamless full-horizon sky dome that tracks camera so edges never clip
-    const skyGeo = new THREE.SphereGeometry(420, 24, 16);
+    // Seamless full-horizon sky dome (Day & Night textures pre-built for instant transition)
+    const daySkyTex = createSkyTexture(false);
+    const nightSkyTex = createSkyTexture(true);
+    const skyGeo = new THREE.SphereGeometry(420, 28, 20);
     const skyMat = new THREE.MeshBasicMaterial({
-      color: 0xd5dce6,
+      map: startNight ? nightSkyTex : daySkyTex,
       side: THREE.BackSide,
       fog: false,
     });
     const skyDome = new THREE.Mesh(skyGeo, skyMat);
     scene.add(skyDome);
 
-    // Full-page glossy tiled 3D Plaza & Pathway Floor (semi-transparent over reflections)
-    const tileTex = createPlazaTileTexture();
+    // Full-page glossy tiled 3D Plaza & Pathway Floor (Day & Night textures)
+    const dayTileTex = createPlazaTileTexture(false);
+    const nightTileTex = createPlazaTileTexture(true);
     const floorMat = new THREE.MeshStandardMaterial({
-      map: tileTex,
-      roughness: 0.24,
-      metalness: 0.14,
+      map: startNight ? nightTileTex : dayTileTex,
+      roughness: 0.16,
+      metalness: 0.2,
       transparent: true,
-      opacity: 0.84,
+      opacity: startNight ? 0.48 : 0.56,
+      depthWrite: false,
     });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(600, 900), floorMat);
     floor.rotation.x = -Math.PI / 2;
@@ -798,16 +1061,23 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef }) {
     reflectionGroup.position.y = -0.02;
     scene.add(reflectionGroup);
 
-    // Monumental 3D Letters: DHANYA [PORTAL] SHRI
+    // Monumental 3D Letters: DHANYA [PORTAL] SHRI (dark navy in Day <-> bright champagne-pearl in Night)
     const letterMat = new THREE.MeshStandardMaterial({
-      color: 0x0c1829,
-      roughness: 0.42,
-      metalness: 0.25,
+      color: startNight ? 0xfffaf0 : 0x0c1829,
+      roughness: startNight ? 0.24 : 0.42,
+      metalness: startNight ? 0.14 : 0.25,
+      emissive: startNight ? 0xf4e3c1 : 0x000000,
+      emissiveIntensity: startNight ? 0.78 : 0,
+    });
+    const darkPostMat = new THREE.MeshStandardMaterial({
+      color: 0x0d1729,
+      roughness: 0.45,
+      metalness: 0.22,
     });
     const letterRefMat = new THREE.MeshBasicMaterial({
-      color: 0x16263d,
+      color: startNight ? 0xfbeed4 : 0x16263d,
       transparent: true,
-      opacity: 0.36,
+      opacity: startNight ? 0.78 : 0.72,
     });
 
     const placeWord = (word, startX, zPos, gap = 0.65) => {
@@ -837,30 +1107,60 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef }) {
     });
     const champagneGlowMat = new THREE.MeshBasicMaterial({ color: 0xd9be93 });
 
+    // Shared Inverted-U Architectural Arch & Champagne Rim Geometries
+    const outerR = 4.25;
+    const innerR = 3.35;
+    const springH = 4.25;
+    const archShape = new THREE.Shape();
+    archShape.moveTo(-outerR, 0);
+    archShape.lineTo(-innerR, 0);
+    archShape.lineTo(-innerR, springH);
+    archShape.absarc(0, springH, innerR, Math.PI, 0, true);
+    archShape.lineTo(innerR, 0);
+    archShape.lineTo(outerR, 0);
+    archShape.lineTo(outerR, springH);
+    archShape.absarc(0, springH, outerR, 0, Math.PI, false);
+    archShape.closePath();
+
+    const archGeo = new THREE.ExtrudeGeometry(archShape, {
+      depth: 1.3,
+      bevelEnabled: true,
+      bevelThickness: 0.05,
+      bevelSize: 0.04,
+      bevelSegments: 2,
+      curveSegments: 32,
+    });
+    archGeo.translate(0, 0, -0.65);
+
+    const rimOuterR = 3.38;
+    const rimInnerR = 3.25;
+    const rimShape = new THREE.Shape();
+    rimShape.moveTo(-rimOuterR, 0);
+    rimShape.lineTo(-rimInnerR, 0);
+    rimShape.lineTo(-rimInnerR, springH);
+    rimShape.absarc(0, springH, rimInnerR, Math.PI, 0, true);
+    rimShape.lineTo(rimInnerR, 0);
+    rimShape.lineTo(rimOuterR, 0);
+    rimShape.lineTo(rimOuterR, springH);
+    rimShape.absarc(0, springH, rimOuterR, 0, Math.PI, false);
+    rimShape.closePath();
+
+    const archRimGeo = new THREE.ExtrudeGeometry(rimShape, {
+      depth: 0.14,
+      bevelEnabled: false,
+      curveSegments: 32,
+    });
+
     const createArchFrame = (zPos, scale = 1, includeReflection = false) => {
       const arch = new THREE.Group();
       arch.position.set(0, 0, zPos);
       arch.scale.setScalar(scale);
 
-      const postGeo = new THREE.BoxGeometry(0.95, 7.2, 1.3);
-      const leftPost = new THREE.Mesh(postGeo, archMat);
-      leftPost.position.set(-3.8, 3.6, 0);
-      const rightPost = new THREE.Mesh(postGeo, archMat);
-      rightPost.position.set(3.8, 3.6, 0);
+      const archMesh = new THREE.Mesh(archGeo, archMat);
+      const rimMesh = new THREE.Mesh(archRimGeo, champagneGlowMat);
+      rimMesh.position.z = 0.62;
 
-      const lintel = new THREE.Mesh(new THREE.BoxGeometry(8.55, 0.95, 1.3), archMat);
-      lintel.position.set(0, 7.45, 0);
-
-      // Subtle warm champagne inner rim lights
-      const stripVGeo = new THREE.BoxGeometry(0.12, 6.4, 0.14);
-      const stripL = new THREE.Mesh(stripVGeo, champagneGlowMat);
-      stripL.position.set(-3.28, 3.5, 0.65);
-      const stripR = new THREE.Mesh(stripVGeo, champagneGlowMat);
-      stripR.position.set(3.28, 3.5, 0.65);
-      const stripTop = new THREE.Mesh(new THREE.BoxGeometry(6.68, 0.12, 0.14), champagneGlowMat);
-      stripTop.position.set(0, 6.92, 0.65);
-
-      arch.add(leftPost, rightPost, lintel, stripL, stripR, stripTop);
+      arch.add(archMesh, rimMesh);
       scene.add(arch);
 
       if (includeReflection) {
@@ -870,7 +1170,7 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef }) {
             child.material = new THREE.MeshBasicMaterial({
               color: child.material === champagneGlowMat ? 0xd9be93 : 0x9aa6b8,
               transparent: true,
-              opacity: 0.28,
+              opacity: 0.58,
             });
           }
         });
@@ -880,11 +1180,13 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef }) {
 
     createArchFrame(-10, 1.08, true);
 
-    // Animated Slatted Portal Doors inside Central Archway (z = -10)
+    // Animated Inverted-U Slatted Portal Doors inside Central Archway (z = -10)
     // Closed at scroll = 0; smoothly retract open into the portal jambs as user scrolls
     const buildDoorLeaf = (side) => {
+      const portalR = innerR * 1.08; // 3.618
+      const portalSpringH = springH * 1.08; // 4.59
       const pivot = new THREE.Group();
-      pivot.position.set(side * 3.55, 0, -9.95);
+      pivot.position.set(side * portalR, 0, -9.95);
 
       const slatMat = new THREE.MeshStandardMaterial({
         color: 0x0c1829,
@@ -897,24 +1199,72 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef }) {
         metalness: 0.15,
       });
 
-      const backing = new THREE.Mesh(new THREE.BoxGeometry(3.45, 7.25, 0.22), backingMat);
-      backing.position.set(-side * 1.725, 3.65, -0.08);
+      // Inverted-U quarter-arch backing leaf
+      const leafShape = new THREE.Shape();
+      leafShape.moveTo(0, 0);
+      leafShape.lineTo(-side * portalR, 0);
+      leafShape.lineTo(-side * portalR, portalSpringH + portalR);
+      const ARC_STEPS = 20;
+      for (let s = 1; s <= ARC_STEPS; s += 1) {
+        const t = s / ARC_STEPS;
+        const distFromCenter = t * portalR;
+        const lx = -side * (portalR - distFromCenter);
+        const ly = portalSpringH + Math.sqrt(Math.max(0, portalR * portalR - distFromCenter * distFromCenter));
+        leafShape.lineTo(lx, ly);
+      }
+      leafShape.lineTo(0, 0);
+      leafShape.closePath();
+
+      const backingGeo = new THREE.ExtrudeGeometry(leafShape, {
+        depth: 0.22,
+        bevelEnabled: false,
+      });
+      backingGeo.translate(0, 0, -0.19);
+      const backing = new THREE.Mesh(backingGeo, backingMat);
       pivot.add(backing);
 
-      const slatGeo = new THREE.BoxGeometry(0.18, 7.25, 0.36);
+      // Concentric inverted-U curved dark-blue architectural ribs inside the door
+      const centerLocalX = -side * portalR;
+      const RIB_STEPS = 14;
       for (let i = 0; i < 9; i += 1) {
-        const slat = new THREE.Mesh(slatGeo, slatMat);
-        const offsetFromPivot = 0.22 + i * 0.38;
-        slat.position.set(-side * offsetFromPivot, 3.65, 0.08);
-        pivot.add(slat);
+        const r = 0.4 + i * 0.38;
+        const rIn = r - 0.08;
+        const rOut = r + 0.08;
+        const ribShape = new THREE.Shape();
+
+        ribShape.moveTo(centerLocalX + side * rOut, 0);
+        for (let s = 0; s <= RIB_STEPS; s += 1) {
+          const theta = (s / RIB_STEPS) * (Math.PI / 2);
+          ribShape.lineTo(
+            centerLocalX + side * rOut * Math.cos(theta),
+            portalSpringH + rOut * Math.sin(theta)
+          );
+        }
+        for (let s = RIB_STEPS; s >= 0; s -= 1) {
+          const theta = (s / RIB_STEPS) * (Math.PI / 2);
+          ribShape.lineTo(
+            centerLocalX + side * rIn * Math.cos(theta),
+            portalSpringH + rIn * Math.sin(theta)
+          );
+        }
+        ribShape.lineTo(centerLocalX + side * rIn, 0);
+        ribShape.closePath();
+
+        const ribGeo = new THREE.ExtrudeGeometry(ribShape, {
+          depth: 0.36,
+          bevelEnabled: false,
+        });
+        ribGeo.translate(0, 0, -0.1);
+        pivot.add(new THREE.Mesh(ribGeo, slatMat));
       }
 
       // Subtle champagne edge strip along center meeting seam
+      const centerH = portalSpringH + portalR - 0.06;
       const seamStrip = new THREE.Mesh(
-        new THREE.BoxGeometry(0.08, 7.1, 0.4),
+        new THREE.BoxGeometry(0.08, centerH, 0.4),
         champagneGlowMat
       );
-      seamStrip.position.set(-side * 3.45, 3.62, 0.09);
+      seamStrip.position.set(-side * (portalR - 0.05), centerH / 2, 0.09);
       pivot.add(seamStrip);
 
       return pivot;
@@ -932,15 +1282,35 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef }) {
           child.material = new THREE.MeshBasicMaterial({
             color: child.material === champagneGlowMat ? 0xd9be93 : 0x16263d,
             transparent: true,
-            opacity: 0.32,
+            opacity: 0.62,
           });
         }
       });
       reflectionGroup.add(refDoor);
     });
 
-    // Repeating Corridor Arches + Dark Vertical Fins (z = -24 to z = -296)
-    const finGeo = new THREE.BoxGeometry(0.28, 9.2, 0.95);
+    // Repeating Inverted-U Corridor Arches + Curved Dark-Blue Inverted-U Ribs (z = -18 to z = -386)
+    const finOuterR = 5.85;
+    const finInnerR = 5.45;
+    const finSpringH = 5.44;
+    const finArchShape = new THREE.Shape();
+    finArchShape.moveTo(-finOuterR, 0);
+    finArchShape.lineTo(-finInnerR, 0);
+    finArchShape.lineTo(-finInnerR, finSpringH);
+    finArchShape.absarc(0, finSpringH, finInnerR, Math.PI, 0, true);
+    finArchShape.lineTo(finInnerR, 0);
+    finArchShape.lineTo(finOuterR, 0);
+    finArchShape.lineTo(finOuterR, finSpringH);
+    finArchShape.absarc(0, finSpringH, finOuterR, 0, Math.PI, false);
+    finArchShape.closePath();
+
+    const finArchGeo = new THREE.ExtrudeGeometry(finArchShape, {
+      depth: 0.28,
+      bevelEnabled: false,
+      curveSegments: 24,
+    });
+    finArchGeo.translate(0, 0, -0.14);
+
     const finMat = new THREE.MeshStandardMaterial({
       color: 0x0d1828,
       roughness: 0.45,
@@ -952,11 +1322,9 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef }) {
     }
 
     for (let z = -18; z >= -386; z -= 2.8) {
-      const leftFin = new THREE.Mesh(finGeo, finMat);
-      leftFin.position.set(-6.4, 4.6, z);
-      const rightFin = new THREE.Mesh(finGeo, finMat);
-      rightFin.position.set(6.4, 4.6, z);
-      scene.add(leftFin, rightFin);
+      const finArch = new THREE.Mesh(finArchGeo, finMat);
+      finArch.position.set(0, 0, z);
+      scene.add(finArch);
     }
 
     // Continuous 3D Pathway Border Strips & Light Bollards from foreground (+24) all the way through corridor (-386)
@@ -971,33 +1339,146 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef }) {
     rightWalkStrip.position.set(4.0, 0.03, -180);
     scene.add(leftWalkStrip, rightWalkStrip);
 
+    // Corridor pathway bollards (placed only inside the corridor behind the portal, z <= -22)
     const bollardGeo = new THREE.BoxGeometry(0.18, 0.72, 0.18);
-    for (let z = 24; z >= -366; z -= 8) {
+    const bollardCapGeo = new THREE.BoxGeometry(0.2, 0.18, 0.2);
+    for (let z = -22; z >= -366; z -= 8) {
       if (CORRIDOR_LABELS.some((b) => Math.abs(b.z - z) < 3.2)) {
         continue;
       }
       [-3.7, 3.7].forEach((bx) => {
-        const post = new THREE.Mesh(bollardGeo, letterMat);
+        const post = new THREE.Mesh(bollardGeo, darkPostMat);
         post.position.set(bx, 0.36, z);
-        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.18, 0.2), champagneGlowMat);
+        const cap = new THREE.Mesh(bollardCapGeo, champagneGlowMat);
         cap.position.set(bx, 0.78, z);
         scene.add(post, cap);
-
-        if (z > -20) {
-          const refPost = new THREE.Mesh(bollardGeo, letterRefMat);
-          refPost.position.set(bx, 0.36, z);
-          const refCap = new THREE.Mesh(
-            new THREE.BoxGeometry(0.2, 0.18, 0.2),
-            new THREE.MeshBasicMaterial({ color: 0xd9be93, transparent: true, opacity: 0.35 })
-          );
-          refCap.position.set(bx, 0.78, z);
-          reflectionGroup.add(refPost, refCap);
-        }
       });
     }
 
+    // Architectural Street Lights lining the frontside of the road (Plaza approach z = 15, 5, -4)
+    const lampCapMat = new THREE.MeshStandardMaterial({
+      color: 0x0f1a2b,
+      roughness: 0.38,
+      metalness: 0.3,
+    });
+    const lampBulbMat = new THREE.MeshBasicMaterial({ color: startNight ? 0xfff4d2 : 0x94a3b8 });
+    const lampHaloMat = new THREE.MeshBasicMaterial({
+      color: 0xffe7ad,
+      transparent: true,
+      opacity: startNight ? 0.16 : 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const lampHaloSphereMat = new THREE.MeshBasicMaterial({
+      color: 0xfff1c9,
+      transparent: true,
+      opacity: startNight ? 0.38 : 0,
+      depthWrite: false,
+    });
+    const lampRefBulbMat = new THREE.MeshBasicMaterial({
+      color: 0xffe7ad,
+      transparent: true,
+      opacity: startNight ? 0.36 : 0,
+    });
+    const lampGlowMeshes = [];
+
+    const createStreetLight = (side, zPos) => {
+      const lamp = new THREE.Group();
+      lamp.position.set(side * 4.55, 0, zPos);
+
+      // Stepped architectural base
+      const baseFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.24, 14), lampCapMat);
+      baseFoot.position.y = 0.12;
+      const baseCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 0.34, 12), lampCapMat);
+      baseCollar.position.y = 0.41;
+
+      // Tapered vertical pole
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.085, 4.15, 12), lampCapMat);
+      pole.position.y = 2.55;
+
+      // Subtle champagne ring accent near top
+      const neckRing = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.08, 12), champagneGlowMat);
+      neckRing.position.y = 4.48;
+
+      // Curved/angled inward cantilever arm over the road
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.046, 1.05, 10), lampCapMat);
+      arm.position.set(-side * 0.46, 4.65, 0);
+      arm.rotation.z = side * (Math.PI / 2 - 0.14);
+
+      // Modern luminaire head + glowing warm bulb
+      const headHousing = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.11, 0.28), lampCapMat);
+      headHousing.position.set(-side * 0.96, 4.74, 0);
+
+      const headTrim = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.03, 0.3), champagneGlowMat);
+      headTrim.position.set(-side * 0.96, 4.7, 0);
+
+      const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.07, 0.2), lampBulbMat);
+      bulb.position.set(-side * 0.96, 4.66, 0);
+
+      const bulbHalo = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), lampHaloSphereMat);
+      bulbHalo.position.set(-side * 0.96, 4.62, 0);
+      bulbHalo.visible = startNight;
+
+      // Soft downward atmospheric light cone (visible only at night)
+      const lightCone = new THREE.Mesh(new THREE.ConeGeometry(1.15, 3.6, 16, 1, true), lampHaloMat);
+      lightCone.position.set(-side * 0.96, 2.82, 0);
+      lightCone.visible = startNight;
+
+      lampGlowMeshes.push(bulbHalo, lightCone);
+
+      lamp.add(
+        baseFoot,
+        baseCollar,
+        pole,
+        neckRing,
+        arm,
+        headHousing,
+        headTrim,
+        bulb,
+        bulbHalo,
+        lightCone
+      );
+      scene.add(lamp);
+
+      // Floor reflection for the frontside street lights
+      const refLamp = new THREE.Group();
+      refLamp.position.set(side * 4.55, 0, zPos);
+      const refMat = new THREE.MeshBasicMaterial({
+        color: 0x16263d,
+        transparent: true,
+        opacity: 0.52,
+      });
+      const refPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 4.4, 10), refMat);
+      refPole.position.y = 2.2;
+      const refBulb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.2), lampRefBulbMat);
+      refBulb.position.set(-side * 0.96, 4.66, 0);
+      refBulb.visible = startNight;
+      lampGlowMeshes.push(refBulb);
+      refLamp.add(refPole, refBulb);
+      reflectionGroup.add(refLamp);
+    };
+
+    [15, 5, -4].forEach((lz) => {
+      createStreetLight(-1, lz);
+      createStreetLight(1, lz);
+    });
+
+    // Warm streetlights illumination over the frontside road + soft corridor escort glow
+    const frontLampLightLeft = new THREE.PointLight(0xffe4b5, 2.0, 22, 1.5);
+    frontLampLightLeft.position.set(-3.5, 4.4, 10);
+    const frontLampLightRight = new THREE.PointLight(0xffe4b5, 2.0, 22, 1.5);
+    frontLampLightRight.position.set(3.5, 4.4, 0);
+    const escortLampLight = new THREE.PointLight(0xffe8c2, 1.2, 16, 1.5);
+    escortLampLight.position.set(-1.6, 4.2, -13);
+    const letterGlowLeft = new THREE.PointLight(0xfff0d4, startNight ? 2.4 : 0, 28, 1.3);
+    letterGlowLeft.position.set(-17, 2.8, -4);
+    const letterGlowRight = new THREE.PointLight(0xfff0d4, startNight ? 2.4 : 0, 28, 1.3);
+    letterGlowRight.position.set(17, 2.8, -4);
+    scene.add(frontLampLightLeft, frontLampLightRight, escortLampLight, letterGlowLeft, letterGlowRight);
+
     // Standing Architectural Name Boards cleanly positioned inside the walkway bay clear of pillars
-    const disposableTextures = [tileTex];
+    const dollTex = createCollectibleDollTextures();
+    const disposableTextures = [dayTileTex, nightTileTex, daySkyTex, nightSkyTex, ...dollTex.textures];
     const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 4);
     const pedBaseGeo = new THREE.BoxGeometry(2.1, 0.14, 0.44);
     const postGeo = new THREE.BoxGeometry(0.09, 1.1, 0.09);
@@ -1016,12 +1497,12 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef }) {
       standGroup.position.set(side * 3.05, 0, z);
       standGroup.rotation.y = side > 0 ? -0.42 : 0.42;
 
-      const pedBase = new THREE.Mesh(pedBaseGeo, letterMat);
+      const pedBase = new THREE.Mesh(pedBaseGeo, darkPostMat);
       pedBase.position.y = 0.07;
 
-      const leftLeg = new THREE.Mesh(postGeo, letterMat);
+      const leftLeg = new THREE.Mesh(postGeo, darkPostMat);
       leftLeg.position.set(-0.82, 0.6, 0);
-      const rightLeg = new THREE.Mesh(postGeo, letterMat);
+      const rightLeg = new THREE.Mesh(postGeo, darkPostMat);
       rightLeg.position.set(0.82, 0.6, 0);
 
       const frame = new THREE.Mesh(frameGeo, frameMat);
@@ -1051,13 +1532,13 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef }) {
       scene.add(standGroup);
     });
 
-    // Sculpted Candle-Wax Statue of Dhanya + White & Sandal Pomeranian running side-by-side on a leash along the left side of the path
-    const dog = createPomeranianDog();
-    dog.group.scale.setScalar(0.72);
+    // Lifelike Fashion Doll (Dhanya) + Fluffy White Puppy Toy running side-by-side on a leash
+    const dog = createPomeranianDog(dollTex);
+    dog.group.scale.setScalar(0.74);
     dog.group.position.set(-1.07, 0, -14.22);
     scene.add(dog.group);
 
-    const statue = createDhanyaCandleStatue();
+    const statue = createDhanyaCandleStatue(dollTex);
     statue.root.position.set(-1.85, 0, -13.8);
     scene.add(statue.root);
 
@@ -1134,11 +1615,58 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef }) {
     const snowPoints = new THREE.Points(snowGeo, snowMat);
     scene.add(snowPoints);
 
-    // Mouse Parallax & Scroll Tracking (Zero React re-renders)
+    // Theme updater so Day/Night swaps cleanly without reconstructing the 3D scene
+    const applySceneTheme = (night) => {
+      renderer.setClearColor(night ? 0x0f172a : 0xdbe3ee, 1);
+      scene.fog.color.setHex(night ? 0x162038 : 0xdce4ef);
+
+      ambientLight.color.setHex(night ? 0x94add9 : 0xf8fafc);
+      ambientLight.intensity = night ? 0.65 : 1.08;
+      sunLight.color.setHex(night ? 0xc2d6ff : 0xfff7ed);
+      sunLight.intensity = night ? 0.92 : 1.32;
+      sunLight.position.y = night ? 24 : 34;
+      coolFill.color.setHex(night ? 0x627eb5 : 0xd8e2f0);
+      coolFill.intensity = night ? 0.65 : 0.72;
+
+      skyMat.map = night ? nightSkyTex : daySkyTex;
+      skyMat.needsUpdate = true;
+
+      floorMat.map = night ? nightTileTex : dayTileTex;
+      floorMat.opacity = night ? 0.48 : 0.56;
+      floorMat.needsUpdate = true;
+
+      letterMat.color.setHex(night ? 0xfffaf0 : 0x0c1829);
+      letterMat.roughness = night ? 0.24 : 0.42;
+      letterMat.metalness = night ? 0.14 : 0.25;
+      letterMat.emissive.setHex(night ? 0xf4e3c1 : 0x000000);
+      letterMat.emissiveIntensity = night ? 0.78 : 0;
+      letterRefMat.color.setHex(night ? 0xfbeed4 : 0x16263d);
+      letterRefMat.opacity = night ? 0.78 : 0.72;
+
+      lampBulbMat.color.setHex(night ? 0xfff4d2 : 0x94a3b8);
+      lampHaloMat.opacity = night ? 0.16 : 0;
+      lampHaloSphereMat.opacity = night ? 0.38 : 0;
+      lampRefBulbMat.opacity = night ? 0.65 : 0;
+      lampGlowMeshes.forEach((m) => {
+        m.visible = night;
+      });
+      frontLampLightLeft.intensity = night ? 3.8 : 0;
+      frontLampLightRight.intensity = night ? 3.8 : 0;
+      escortLampLight.intensity = night ? 2.2 : 0;
+      letterGlowLeft.intensity = night ? 2.4 : 0;
+      letterGlowRight.intensity = night ? 2.4 : 0;
+    };
+
+    themeUpdaterRef.current = applySceneTheme;
+    applySceneTheme(startNight);
+
+    // Mouse Parallax & Scroll Tracking (Zero React re-renders, damped for silky motion)
     let targetProgress = 0;
     let currentProgress = 0;
     let mouseX = 0;
     let mouseY = 0;
+    let smoothMouseX = 0;
+    let smoothMouseY = 0;
     let lastScrollTime = 0;
     let lastScrollDir = 1; // 1 = forward (-Z), -1 = backward (+Z)
     let duoYaw = 0;
@@ -1194,19 +1722,28 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef }) {
 
     const animate = (now) => {
       animId = requestAnimationFrame(animate);
+      if (document.hidden) {
+        prevTime = now;
+        return;
+      }
+
       const dt = Math.min(0.05, (now - prevTime) / 1000);
       prevTime = now;
 
-      currentProgress += (targetProgress - currentProgress) * (1 - Math.exp(-dt * 6.5));
+      currentProgress += (targetProgress - currentProgress) * (1 - Math.exp(-dt * 7.8));
+      const mouseEase = 1 - Math.exp(-dt * 8.5);
+      smoothMouseX += (mouseX - smoothMouseX) * mouseEase;
+      smoothMouseY += (mouseY - smoothMouseY) * mouseEase;
 
       // Camera glides from Plaza (z = 26) smoothly through the Portal and Corridor to z = -334
       const camZ = 26 - currentProgress * 360;
-      const camY = 3.0 + Math.sin(currentProgress * Math.PI) * 0.35 - mouseY * 0.35;
-      const camX = mouseX * 1.15;
+      const camY = 3.0 + Math.sin(currentProgress * Math.PI) * 0.35 - smoothMouseY * 0.35;
+      const camX = smoothMouseX * 1.15;
 
       camera.position.set(camX, camY, camZ);
-      camera.lookAt(mouseX * 0.4, 2.55 - mouseY * 0.2, camZ - 26);
+      camera.lookAt(smoothMouseX * 0.4, 2.55 - smoothMouseY * 0.2, camZ - 26);
       skyDome.position.set(camX, 0, camZ);
+      escortLampLight.position.set(-1.5, 4.2, Math.min(-12, camZ - 10));
 
       // Open the central slatted portal doors smoothly as the user starts scrolling
       const rawOpen = THREE.MathUtils.clamp(currentProgress / 0.065, 0, 1);
@@ -1222,25 +1759,28 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef }) {
       refRightDoor.visible = openEase < 0.99;
 
       // Scroll & cursor-driven bidirectional locomotion on the left side of the path:
-      // Runs forward (-Z) on scroll down, turns and runs backward (+Z) on scroll up, stops when scroll stops.
+      // Runs forward (-Z) on scroll down, turns and runs backward (+Z) on scroll up, stops smoothly when scroll stops.
       const duoZ = Math.min(-13.8, camZ - 11.2);
       const scrollDelta = targetProgress - currentProgress;
-      const recentlyScrolled = now - lastScrollTime < 150;
-      const isScrolling = Math.abs(scrollDelta) > 0.00022 || (recentlyScrolled && Math.abs(scrollDelta) > 0.00004);
+      const absDelta = Math.abs(scrollDelta);
+      const recentlyScrolled = now - lastScrollTime < 140;
+      const isScrolling = absDelta > 0.00018 || (recentlyScrolled && absDelta > 0.00003);
 
-      if (Math.abs(scrollDelta) > 0.00015) {
+      if (absDelta > 0.00012) {
         lastScrollDir = scrollDelta > 0 ? 1 : -1;
       }
 
-      const targetActivity = isScrolling ? 1 : 0;
-      const activityRate = isScrolling ? 14 : 11;
+      const targetActivity = isScrolling
+        ? THREE.MathUtils.clamp(0.45 + absDelta * 360, 0.45, 1)
+        : 0;
+      const activityRate = isScrolling ? 10 : 8.5;
       runActivity += (targetActivity - runActivity) * (1 - Math.exp(-dt * activityRate));
-      if (runActivity < 0.004 && !isScrolling) {
+      if (runActivity < 0.003 && !isScrolling) {
         runActivity = 0;
       }
 
       // Cursor lateral steering along the left side of the corridor path (clear of boards at -3.05)
-      const targetGirlX = -1.85 + THREE.MathUtils.clamp(mouseX * 0.42, -0.22, 0.45);
+      const targetGirlX = -1.85 + THREE.MathUtils.clamp(smoothMouseX * 0.42, -0.22, 0.45);
       const prevGirlX = girlX;
       girlX += (targetGirlX - girlX) * (1 - Math.exp(-dt * 7.5));
       const lateralBank = THREE.MathUtils.clamp((prevGirlX - girlX) * 2.0, -0.12, 0.12) * runActivity;
@@ -1284,7 +1824,7 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef }) {
       statue.torsoGroup.rotation.x = 0.11 * runActivity;
       statue.torsoGroup.rotation.y = Math.cos(runPhase) * 0.05 * runActivity;
       statue.headGroup.rotation.x = -0.07 * runActivity;
-      statue.headGroup.rotation.y = THREE.MathUtils.clamp(mouseX * 0.24, -0.3, 0.3) * (1 - runActivity * 0.5);
+      statue.headGroup.rotation.y = THREE.MathUtils.clamp(smoothMouseX * 0.24, -0.3, 0.3) * (1 - runActivity * 0.5);
       statue.hairBackGroup.rotation.x = (0.18 + Math.abs(Math.sin(runPhase)) * 0.14) * runActivity;
       statue.dupattaLeftTail.rotation.x = (0.22 + Math.sin(runPhase) * 0.16) * runActivity;
       statue.dupattaRightTail.rotation.x = (0.22 + Math.cos(runPhase) * 0.16) * runActivity;
@@ -1323,7 +1863,7 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef }) {
       dog.bodyGroup.rotation.x = dogSpinePitch;
       dog.bodyGroup.rotation.z = Math.sin(dogRunPhase * 0.5) * 0.04 * runActivity;
       dog.headGroup.rotation.x = -dogSpinePitch * 0.65;
-      dog.headGroup.rotation.y = THREE.MathUtils.clamp(mouseX * 0.18, -0.22, 0.22) * (1 - runActivity * 0.5);
+      dog.headGroup.rotation.y = THREE.MathUtils.clamp(smoothMouseX * 0.18, -0.22, 0.22) * (1 - runActivity * 0.5);
       dog.leftEar.rotation.x = -Math.sin(dogRunPhase) * 0.16 * runActivity;
       dog.rightEar.rotation.x = -Math.sin(dogRunPhase + 0.25) * 0.16 * runActivity;
       dog.tailGroup.rotation.z = Math.sin(dogRunPhase * 1.4) * 0.34 * runActivity;
@@ -1401,14 +1941,21 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef }) {
 
     animId = requestAnimationFrame(animate);
 
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('scroll', updateScrollTarget);
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('resize', onResize);
-      disposableTextures.forEach((t) => t.dispose());
-      renderer.dispose();
-    };
+      cleanupFn = () => {
+        themeUpdaterRef.current = null;
+        cancelAnimationFrame(animId);
+        window.removeEventListener('scroll', updateScrollTarget);
+        window.removeEventListener('mousemove', onMouseMove);
+        window.removeEventListener('resize', onResize);
+        disposableTextures.forEach((t) => t.dispose());
+        renderer.dispose();
+      };
+    } catch (err) {
+      console.error('Architectural3DWorld initialization error:', err);
+      return undefined;
+    }
+
+    return cleanupFn;
   }, [depthRef, zoneLabelRef]);
 
   return <div ref={hostRef} className="arch-3d-canvas" aria-hidden="true" />;

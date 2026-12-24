@@ -10,7 +10,9 @@ import {
   Github,
   Info,
   MapPin,
+  Moon,
   Star,
+  Sun,
 } from 'lucide-react';
 import { JOURNEY_STOPS, PROFILE } from './data/journeyData';
 import Architectural3DWorld from './components/Architectural3DWorld';
@@ -38,16 +40,20 @@ function getSkillIcon(name) {
   return Code2;
 }
 
-function getLocalErodeTime() {
+function getLocalClockInfo() {
+  const now = new Date();
+  const hour = now.getHours();
+  const isNight = hour < 6 || hour >= 18;
   try {
-    return new Intl.DateTimeFormat('en-IN', {
+    const label = new Intl.DateTimeFormat('en-IN', {
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
       timeZone: 'Asia/Kolkata',
-    }).format(new Date());
+    }).format(now);
+    return { label, isNight };
   } catch {
-    return 'IST';
+    return { label: 'IST', isNight };
   }
 }
 
@@ -59,7 +65,10 @@ export default function App() {
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [skillFilter, setSkillFilter] = useState('All');
   const [activeProjectDemo, setActiveProjectDemo] = useState(null);
-  const [localTime, setLocalTime] = useState(getLocalErodeTime);
+  const [clockInfo, setClockInfo] = useState(getLocalClockInfo);
+  const [themeOverride, setThemeOverride] = useState(null);
+
+  const isNight = themeOverride ? themeOverride === 'night' : clockInfo.isNight;
 
   const stopsById = useMemo(
     () => Object.fromEntries(JOURNEY_STOPS.map((stop) => [stop.id, stop])),
@@ -75,7 +84,11 @@ export default function App() {
   const destinationStop = stopsById.destination;
 
   useEffect(() => {
-    const timer = setInterval(() => setLocalTime(getLocalErodeTime()), 30000);
+    document.documentElement.dataset.theme = isNight ? 'night' : 'day';
+  }, [isNight]);
+
+  useEffect(() => {
+    const timer = setInterval(() => setClockInfo(getLocalClockInfo()), 30000);
     return () => clearInterval(timer);
   }, []);
 
@@ -122,9 +135,13 @@ export default function App() {
       : skillsStop.details.skills.filter((s) => s.category === skillFilter);
 
   return (
-    <div className="arch-page-shell">
-      {/* Fixed Full-Viewport 3D Architectural Plaza & Corridor with White & Sandal Pomeranian */}
-      <Architectural3DWorld depthRef={depthRef} zoneLabelRef={zoneLabelRef} />
+    <div className="arch-page-shell" data-theme={isNight ? 'night' : 'day'}>
+      {/* Fixed Full-Viewport 3D Architectural Plaza & Corridor */}
+      <Architectural3DWorld
+        depthRef={depthRef}
+        zoneLabelRef={zoneLabelRef}
+        isNight={isNight}
+      />
       <SnowfallOverlay />
 
       <FloatingNav
@@ -150,14 +167,16 @@ export default function App() {
           <div className="plaza-top-row">
             <div className="plaza-headline-block">
               <h1 className="plaza-headline">
-                {PROFILE.name} —<br />
-                turning curiosity into<br />
-                practical technology.
+                <span className="plaza-headline-static">{PROFILE.name} —</span>
+                <span className="hero-front-to-back hero-ftb-1" style={{ display: 'block' }}>
+                  turning curiosity into<br />
+                  practical technology.
+                </span>
               </h1>
-              <p className="plaza-subtext">{PROFILE.tagline}</p>
+              <p className="plaza-subtext hero-front-to-back hero-ftb-2">{PROFILE.tagline}</p>
             </div>
 
-            <div className="plaza-badge-block">
+            <div className="plaza-badge-block hero-front-to-back hero-ftb-2">
               <Star size={16} className="plaza-star-icon" />
               <div className="plaza-badge-title">Nandha Engineering College</div>
               <div className="plaza-badge-sub">B.Tech AI &amp; Data Science</div>
@@ -171,14 +190,14 @@ export default function App() {
           <div className="plaza-spacer" aria-hidden="true" />
 
           <div className="plaza-bottom-row">
-            <ul className="plaza-focus-list">
+            <ul className="plaza-focus-list hero-front-to-back hero-ftb-3">
               <li>Python &amp; Java</li>
               <li>Machine Learning &amp; Deep Learning</li>
               <li>Antigravity &amp; Prompting</li>
               <li>English &amp; Tamil (Fluent)</li>
             </ul>
 
-            <div className="plaza-meta-strip">
+            <div className="plaza-meta-strip hero-front-to-back hero-ftb-4">
               <div>
                 <span className="meta-label">Degree</span>
                 <span className="meta-value">B.Tech AI &amp; Data Science</span>
@@ -189,7 +208,18 @@ export default function App() {
               </div>
               <div>
                 <span className="meta-label">Local time</span>
-                <span className="meta-value">{localTime} IST</span>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <span className="meta-value">{clockInfo.label} IST</span>
+                  <button
+                    type="button"
+                    className="theme-time-pill"
+                    onClick={() => setThemeOverride(isNight ? 'day' : 'night')}
+                    title="Auto-switches by time of day (6 AM – 6 PM Day, 6 PM – 6 AM Night). Click to preview."
+                  >
+                    {isNight ? <Moon size={12} /> : <Sun size={12} />}
+                    <span>{isNight ? 'Night' : 'Day'}</span>
+                  </button>
+                </div>
               </div>
               <div>
                 <button type="button" className="plaza-resume-link" onClick={downloadResumeFile}>
@@ -201,7 +231,7 @@ export default function App() {
 
             <button
               type="button"
-              className="plaza-scroll-cue"
+              className="plaza-scroll-cue hero-front-to-back hero-ftb-5"
               onClick={() => scrollToSection('about')}
             >
               <span>SCROLL</span>
@@ -514,12 +544,14 @@ export default function App() {
                 ))}
               </div>
 
-              <div className="notice-banner">
-                <Info size={16} style={{ flexShrink: 0, marginTop: 2 }} />
-                <span>{achievementsStop.details.integrityNote}</span>
-              </div>
+              {achievementsStop.details.integrityNote && (
+                <div className="notice-banner">
+                  <Info size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+                  <span>{achievementsStop.details.integrityNote}</span>
+                </div>
+              )}
 
-              <div className="subgrid-4">
+              <div className="subgrid-3">
                 {achievementsStop.details.milestoneSlots.map((slot) => (
                   <div
                     key={slot.category}

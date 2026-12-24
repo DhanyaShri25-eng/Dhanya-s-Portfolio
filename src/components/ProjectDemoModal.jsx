@@ -105,11 +105,23 @@ export default function ProjectDemoModal({ project, onClose }) {
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-primary"
+              style={{ padding: '10px 18px', fontSize: '0.9rem' }}
+            >
+              <ExternalLink size={16} />
+              <span>Visit Live Site</span>
+            </a>
+          )}
           <a
             href={project.githubUrl}
             target="_blank"
             rel="noreferrer"
-            className="btn btn-primary"
+            className={`btn ${project.liveUrl ? 'btn-secondary' : 'btn-primary'}`}
             style={{ padding: '10px 18px', fontSize: '0.9rem' }}
           >
             <Github size={16} />

@@ -24,8 +24,8 @@ export default function FloatingNav({ activeSection, onNavigate, onDownloadResum
       ticking = false;
       if (!progressFillRef.current) return;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const pct = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
-      progressFillRef.current.style.width = `${pct.toFixed(2)}%`;
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      progressFillRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
     };
 
     const onScroll = () => {
@@ -51,7 +51,7 @@ export default function FloatingNav({ activeSection, onNavigate, onDownloadResum
   return (
     <>
       <div className="scroll-progress-track" aria-hidden="true">
-        <div ref={progressFillRef} className="scroll-progress-fill" style={{ width: '0%' }} />
+        <div ref={progressFillRef} className="scroll-progress-fill" style={{ transform: 'scaleX(0)' }} />
       </div>
 
       <header className="arch-nav-wrap">

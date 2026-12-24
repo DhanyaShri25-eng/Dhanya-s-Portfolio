@@ -153,7 +153,7 @@ export function downloadResumeFile() {
   <div class="edu-sub">SSLC (10th) | Erode, Tamil Nadu</div>
   <div>Percentage: 78.2%</div>
 
-  <h2>Internship &amp; Certifications</h2>
+  <h2>Internship, Honors &amp; Certifications</h2>
   <div class="exp-header">
     <span>LITZ Tech — Internship (Deep Learning &amp; Machine Learning)</span>
     <span>Hopes, Coimbatore</span>
@@ -163,10 +163,34 @@ export function downloadResumeFile() {
   </ul>
 
   <div class="exp-header">
+    <span>1st Prize — Paper Presentation (NexRide | nexride.co.in)</span>
+    <span>TRENTECH 2026</span>
+  </div>
+  <div>M.P. Nachimuthu M. Jaganathan Engineering College (National Level Technical Symposium, Cash Award)</div>
+
+  <div class="exp-header">
+    <span>Project Expo 2026 — Applications of AI in the Digital Era</span>
+    <span>21 Aug 2026</span>
+  </div>
+  <div>The Institution of Engineers (India), Coimbatore &amp; Sri Shakthi Institute of Engineering and Technology</div>
+
+  <div class="exp-header">
+    <span>NPTEL Elite Certification — Forests and their Management (73%)</span>
+    <span>Jan–Apr 2026</span>
+  </div>
+  <div>IIT Kanpur (SWAYAM) • Roll No: NPTEL26BT23S654500685</div>
+
+  <div class="exp-header">
     <span>Learn Power BI Data Modeling with DAX — Simplilearn SkillUP</span>
     <span>12 Oct 2026</span>
   </div>
   <div>Credential ID: 10879893</div>
+
+  <div class="exp-header">
+    <span>Power BI Data Modelling Basics — Microsoft / Simplilearn SkillUP</span>
+    <span>30 Sep 2026</span>
+  </div>
+  <div>Credential ID: 10815819</div>
 
   <div class="exp-header">
     <span>Agentic AI Webinar — Brand Monk Academy (NSDC)</span>

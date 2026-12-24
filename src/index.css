@@ -1,5 +1,5 @@
 :root {
-  --mist-bg: #cfd6df;
+  --mist-bg: #dbe3ee;
   --mist-light: #eef2f6;
   --surface-glass: rgba(248, 250, 252, 0.84);
   --surface-card: rgba(255, 255, 255, 0.88);
@@ -45,6 +45,7 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.45s ease, color 0.35s ease;
 }
 
 h1,
@@ -84,6 +85,8 @@ img {
   height: 100%;
   z-index: 0;
   pointer-events: none;
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 .arch-3d-canvas canvas {
@@ -99,6 +102,8 @@ img {
   height: 100%;
   z-index: 12;
   pointer-events: none;
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 .arch-page-shell {
@@ -128,9 +133,11 @@ img {
 }
 
 .scroll-progress-fill {
+  width: 100%;
   height: 100%;
+  transform-origin: left center;
+  will-change: transform;
   background: linear-gradient(90deg, #4a6382 0%, #0d1829 60%, #b79b6f 100%);
-  transition: width 80ms linear;
 }
 
 /* Architectural Top Navigation Bar */
@@ -159,11 +166,12 @@ img {
 .arch-status-pill,
 .nav-mobile-toggle {
   pointer-events: auto;
-  background: rgba(255, 255, 255, 0.88);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   border: 1px solid rgba(15, 23, 42, 0.08);
   box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.14);
+  transition: background-color 0.35s ease, color 0.3s ease, border-color 0.3s ease, transform 0.22s ease;
 }
 
 .arch-brand-pill {
@@ -364,6 +372,52 @@ img {
   margin-bottom: 14px;
 }
 
+@keyframes frontToBackSettle {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) translate3d(0, -10px, 120px) scale(1.13);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.hero-front-to-back {
+  opacity: 0;
+  animation: frontToBackSettle 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
+.hero-ftb-1 {
+  animation-delay: 0.12s;
+}
+
+.hero-ftb-2 {
+  animation-delay: 0.26s;
+}
+
+.hero-ftb-3 {
+  animation-delay: 0.38s;
+}
+
+.hero-ftb-4 {
+  animation-delay: 0.48s;
+}
+
+.hero-ftb-5 {
+  animation-delay: 0.58s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-front-to-back {
+    opacity: 1;
+    animation: none;
+  }
+}
+
 .plaza-subtext {
   font-size: 1rem;
   font-weight: 500;
@@ -554,12 +608,13 @@ img {
 
 .arch-glass-panel {
   background: var(--surface-glass);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.82);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-subtle);
   padding: 34px;
+  transition: background-color 0.35s ease, border-color 0.35s ease;
 }
 
 /* Open Editorial Typography over 3D Corridor (Full-Page Pathway Visible Behind) */
@@ -569,8 +624,8 @@ img {
   border-radius: 26px;
   background: radial-gradient(
     ellipse at center,
-    rgba(241, 245, 249, 0.78) 0%,
-    rgba(235, 240, 246, 0.5) 72%,
+    rgba(241, 245, 249, 0.82) 0%,
+    rgba(235, 240, 246, 0.56) 72%,
     rgba(235, 240, 246, 0) 100%
   );
 }
@@ -1088,8 +1143,8 @@ img {
 
 .contact-shell {
   background: var(--surface-glass);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-subtle);
@@ -1098,6 +1153,7 @@ img {
   grid-template-columns: 0.95fr 1.05fr;
   gap: 32px;
   align-items: start;
+  transition: background-color 0.35s ease, border-color 0.35s ease;
 }
 
 .contact-links-list {
@@ -1290,6 +1346,220 @@ img {
   gap: 14px;
   color: var(--ink-secondary);
   font-size: 0.88rem;
+}
+
+.theme-time-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.theme-time-pill:hover {
+  transform: translateY(-1px);
+}
+
+/* Night Mode (6:00 PM - 5:59 AM): Dark Background & Light/White Letters */
+:root[data-theme='night'],
+.arch-page-shell[data-theme='night'] {
+  --mist-bg: #0f172a;
+  --mist-light: #1e293b;
+  --surface-glass: rgba(15, 23, 42, 0.8);
+  --surface-card: rgba(23, 35, 58, 0.88);
+  --border-hairline: rgba(148, 163, 184, 0.2);
+  --border-strong: rgba(148, 163, 184, 0.34);
+
+  --ink-primary: #f8fafc;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+
+  --accent-slate: #cbd5e1;
+  --accent-champagne: #e2c799;
+  --accent-soft: rgba(248, 250, 252, 0.08);
+
+  --shadow-subtle: 0 20px 52px -18px rgba(2, 6, 23, 0.65);
+  --shadow-card: 0 14px 36px -14px rgba(2, 6, 23, 0.55);
+}
+
+.arch-page-shell[data-theme='night'] .scroll-progress-track {
+  background: rgba(248, 250, 252, 0.12);
+}
+
+.arch-page-shell[data-theme='night'] .scroll-progress-fill {
+  background: linear-gradient(90deg, #93c5fd 0%, #f8fafc 55%, #e2c799 100%);
+}
+
+.arch-page-shell[data-theme='night'] .arch-brand-pill,
+.arch-page-shell[data-theme='night'] .arch-center-nav,
+.arch-page-shell[data-theme='night'] .arch-action-pill,
+.arch-page-shell[data-theme='night'] .arch-status-pill,
+.arch-page-shell[data-theme='night'] .nav-mobile-toggle,
+.arch-page-shell[data-theme='night'] .mobile-drawer {
+  background: rgba(15, 23, 42, 0.84);
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #f8fafc;
+}
+
+.arch-page-shell[data-theme='night'] .arch-brand-bars {
+  border-color: rgba(248, 250, 252, 0.28);
+}
+
+.arch-page-shell[data-theme='night'] .arch-brand-bars span {
+  background: #f8fafc;
+}
+
+.arch-page-shell[data-theme='night'] .arch-nav-pill:hover {
+  color: #ffffff;
+  background: rgba(248, 250, 252, 0.1);
+}
+
+.arch-page-shell[data-theme='night'] .arch-nav-pill.is-active,
+.arch-page-shell[data-theme='night'] .filter-tab.is-active,
+.arch-page-shell[data-theme='night'] .btn-primary,
+.arch-page-shell[data-theme='night'] .btn-xs-primary {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #f8fafc;
+}
+
+.arch-page-shell[data-theme='night'] .btn-primary:hover,
+.arch-page-shell[data-theme='night'] .btn-xs-primary:hover {
+  background: #e2e8f0;
+}
+
+.arch-page-shell[data-theme='night'] .btn-secondary,
+.arch-page-shell[data-theme='night'] .btn-xs-ghost,
+.arch-page-shell[data-theme='night'] .plaza-resume-link {
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.34);
+}
+
+.arch-page-shell[data-theme='night'] .btn-secondary:hover,
+.arch-page-shell[data-theme='night'] .btn-xs-ghost:hover {
+  background: rgba(51, 65, 85, 0.95);
+}
+
+:root[data-theme='night'] .plaza-headline,
+.arch-page-shell[data-theme='night'] .plaza-headline {
+  color: #ffffff;
+  text-shadow: 0 0 26px rgba(255, 244, 214, 0.34), 0 3px 16px rgba(2, 6, 23, 0.72);
+}
+
+.arch-page-shell[data-theme='night'] .plaza-badge-block,
+.arch-page-shell[data-theme='night'] .plaza-badge-title,
+.arch-page-shell[data-theme='night'] .plaza-bottom-row {
+  color: #f8fafc;
+  text-shadow: 0 2px 16px rgba(2, 6, 23, 0.65);
+}
+
+.arch-page-shell[data-theme='night'] .plaza-subtext,
+.arch-page-shell[data-theme='night'] .plaza-badge-sub,
+.arch-page-shell[data-theme='night'] .plaza-focus-list {
+  color: #e2e8f0;
+  text-shadow: 0 2px 12px rgba(2, 6, 23, 0.58);
+}
+
+.arch-page-shell[data-theme='night'] .plaza-badge-meta {
+  color: #cbd5e1;
+}
+
+.arch-page-shell[data-theme='night'] .plaza-star-icon {
+  color: #fde68a;
+}
+
+.arch-page-shell[data-theme='night'] .plaza-meta-strip,
+.arch-page-shell[data-theme='night'] .plaza-scroll-cue {
+  background: rgba(15, 23, 42, 0.8);
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #f8fafc;
+}
+
+.arch-page-shell[data-theme='night'] .arch-portrait-card,
+.arch-page-shell[data-theme='night'] .arch-portrait-caption {
+  background: rgba(15, 23, 42, 0.86);
+  border-color: rgba(148, 163, 184, 0.26);
+  color: #f8fafc;
+}
+
+.arch-page-shell[data-theme='night'] .editorial-block {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(15, 23, 42, 0.86) 0%,
+    rgba(15, 23, 42, 0.66) 72%,
+    rgba(15, 23, 42, 0) 100%
+  );
+}
+
+.arch-page-shell[data-theme='night'] .editorial-title,
+.arch-page-shell[data-theme='night'] .editorial-stat-num,
+.arch-page-shell[data-theme='night'] .editorial-inline-text {
+  color: #f8fafc;
+}
+
+.arch-page-shell[data-theme='night'] .editorial-title-muted,
+.arch-page-shell[data-theme='night'] .editorial-body,
+.arch-page-shell[data-theme='night'] .editorial-stat-label,
+.arch-page-shell[data-theme='night'] .editorial-inline-label {
+  color: #cbd5e1;
+}
+
+.arch-page-shell[data-theme='night'] .editorial-rule {
+  background: rgba(148, 163, 184, 0.28);
+}
+
+.arch-page-shell[data-theme='night'] .arch-kicker,
+.arch-page-shell[data-theme='night'] .section-kicker,
+.arch-page-shell[data-theme='night'] .skill-icon-box,
+.arch-page-shell[data-theme='night'] .contact-icon-circle,
+.arch-page-shell[data-theme='night'] .mini-tag,
+.arch-page-shell[data-theme='night'] .stop-pill--blue,
+.arch-page-shell[data-theme='night'] .notice-banner,
+.arch-page-shell[data-theme='night'] .form-feedback {
+  background: rgba(148, 163, 184, 0.14);
+  color: #e2e8f0;
+}
+
+.arch-page-shell[data-theme='night'] .skill-level-tag {
+  background: rgba(226, 199, 153, 0.18);
+  color: #f3dfb8;
+}
+
+.arch-page-shell[data-theme='night'] .subtle-card--dashed {
+  background: rgba(23, 35, 58, 0.56);
+  border-color: rgba(148, 163, 184, 0.34);
+}
+
+.arch-page-shell[data-theme='night'] .project-badge-overlay {
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+}
+
+.arch-page-shell[data-theme='night'] .form-field input,
+.arch-page-shell[data-theme='night'] .form-field textarea,
+.arch-page-shell[data-theme='night'] .modal-panel,
+.arch-page-shell[data-theme='night'] .modal-close-btn {
+  background: #141f35;
+  color: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+.arch-page-shell[data-theme='night'] .site-footer {
+  background: rgba(15, 23, 42, 0.86);
+  border-top-color: rgba(148, 163, 184, 0.2);
+}
+
+.arch-page-shell[data-theme='night'] .back-to-top-btn {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.2);
 }
 
 /* Responsive */
