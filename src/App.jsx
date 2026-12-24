@@ -10,7 +10,6 @@ import {
   Github,
   Info,
   MapPin,
-  Star,
 } from 'lucide-react';
 import { JOURNEY_STOPS, PROFILE } from './data/journeyData';
 import Architectural3DWorld from './components/Architectural3DWorld';
@@ -159,38 +158,18 @@ export default function App() {
         <section id="home" className="arch-plaza-section">
           <div className="plaza-top-row">
             <div className="plaza-headline-block">
-              <h1 className="plaza-headline">
-                <span className="plaza-headline-static">{PROFILE.name} —</span>
-                <span className="hero-front-to-back hero-ftb-1" style={{ display: 'block' }}>
-                  turning curiosity into<br />
-                  practical technology.
-                </span>
+              <h1 className="plaza-headline hero-front-to-back hero-ftb-1">
+                Turning curiosity into<br />
+                practical technology.
               </h1>
-              <p className="plaza-subtext hero-front-to-back hero-ftb-2">{PROFILE.tagline}</p>
-            </div>
-
-            <div className="plaza-badge-block hero-front-to-back hero-ftb-2">
-              <Star size={16} className="plaza-star-icon" />
-              <div className="plaza-badge-title">Nandha Engineering College</div>
-              <div className="plaza-badge-sub">B.Tech AI &amp; Data Science</div>
-              <div className="plaza-badge-meta">
-                Class of 2028<br />
-                In progress
-              </div>
+              <p className="plaza-subtext hero-front-to-back hero-ftb-2">{PROFILE.subtitle}</p>
             </div>
           </div>
 
           <div className="plaza-spacer" aria-hidden="true" />
 
           <div className="plaza-bottom-row">
-            <ul className="plaza-focus-list hero-front-to-back hero-ftb-3">
-              <li>Python &amp; Java</li>
-              <li>Machine Learning &amp; Deep Learning</li>
-              <li>Antigravity &amp; Prompting</li>
-              <li>English &amp; Tamil (Fluent)</li>
-            </ul>
-
-            <div className="plaza-meta-strip hero-front-to-back hero-ftb-4">
+            <div className="plaza-meta-strip hero-front-to-back hero-ftb-3">
               <div>
                 <span className="meta-label">Degree</span>
                 <span className="meta-value">B.Tech AI &amp; Data Science</span>
