@@ -1669,9 +1669,11 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef, isNight =
     let lastScrollDir = 1; // 1 = forward (-Z), -1 = backward (+Z)
     let duoYaw = 0;
     let girlX = -1.85;
+    let duoZ = -13.8;
     let runPhase = 0;
     let dogRunPhase = 0.5;
     let runActivity = 0;
+    let walkActivity = 0;
 
     const updateScrollTarget = () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -1756,9 +1758,10 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef, isNight =
       refLeftDoor.visible = openEase < 0.99;
       refRightDoor.visible = openEase < 0.99;
 
-      // Scroll & cursor-driven bidirectional locomotion on the left side of the path:
-      // Runs forward (-Z) on scroll down, turns and runs backward (+Z) on scroll up, stops smoothly when scroll stops.
-      const duoZ = Math.min(-13.8, camZ - 11.2);
+      // Scroll & cursor-driven locomotion + stop-to-read behavior:
+      // - While scrolling (up or down): doll & dog run forward/backward along the side of the path.
+      // - When stopped at a milestone: doll & dog walk over to the stop's board/writings and look at them.
+      const baseRunZ = Math.min(-13.8, camZ - 11.2);
       const scrollDelta = targetProgress - currentProgress;
       const absDelta = Math.abs(scrollDelta);
       const recentlyScrolled = now - lastScrollTime < 140;
@@ -1768,71 +1771,116 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef, isNight =
         lastScrollDir = scrollDelta > 0 ? 1 : -1;
       }
 
-      const targetActivity = isScrolling
+      let nearestIdx = -1;
+      let minBoardDist = Infinity;
+      CORRIDOR_LABELS.forEach((b, idx) => {
+        const d = Math.abs(b.z - baseRunZ);
+        if (d < minBoardDist) {
+          minBoardDist = d;
+          nearestIdx = idx;
+        }
+      });
+
+      const inspectingStop =
+        !isScrolling && currentProgress > 0.035 && nearestIdx >= 0 && minBoardDist < 26;
+      const activeBoard = inspectingStop ? CORRIDOR_LABELS[nearestIdx] : null;
+      const activeBoardSide = inspectingStop ? (nearestIdx % 2 === 0 ? -1 : 1) : -1;
+      const boardX = activeBoardSide * 3.05;
+      const boardZ = activeBoard ? activeBoard.z : baseRunZ;
+
+      const targetGirlX = inspectingStop
+        ? activeBoardSide * 1.48
+        : -1.85 + THREE.MathUtils.clamp(smoothMouseX * 0.42, -0.22, 0.45);
+      const targetDuoZ = inspectingStop
+        ? THREE.MathUtils.clamp(boardZ + 1.85, camZ - 15.0, camZ - 7.8)
+        : baseRunZ;
+
+      const posEase = 1 - Math.exp(-dt * (inspectingStop ? 4.8 : 7.8));
+      const prevGirlX = girlX;
+      girlX += (targetGirlX - girlX) * posEase;
+      duoZ += (targetDuoZ - duoZ) * posEase;
+
+      const distToTarget = Math.hypot(targetGirlX - girlX, targetDuoZ - duoZ);
+      const isWalkingToStop = inspectingStop && distToTarget > 0.14;
+
+      const targetRunActivity = isScrolling
         ? THREE.MathUtils.clamp(0.45 + absDelta * 360, 0.45, 1)
         : 0;
-      const activityRate = isScrolling ? 10 : 8.5;
-      runActivity += (targetActivity - runActivity) * (1 - Math.exp(-dt * activityRate));
+      runActivity += (targetRunActivity - runActivity) * (1 - Math.exp(-dt * (isScrolling ? 10 : 9)));
       if (runActivity < 0.003 && !isScrolling) {
         runActivity = 0;
       }
 
-      // Cursor lateral steering along the left side of the corridor path (clear of boards at -3.05)
-      const targetGirlX = -1.85 + THREE.MathUtils.clamp(smoothMouseX * 0.42, -0.22, 0.45);
-      const prevGirlX = girlX;
-      girlX += (targetGirlX - girlX) * (1 - Math.exp(-dt * 7.5));
-      const lateralBank = THREE.MathUtils.clamp((prevGirlX - girlX) * 2.0, -0.12, 0.12) * runActivity;
+      const targetWalkActivity = isWalkingToStop ? 0.5 : 0;
+      walkActivity += (targetWalkActivity - walkActivity) * (1 - Math.exp(-dt * 8.5));
+      if (walkActivity < 0.003 && !isWalkingToStop) {
+        walkActivity = 0;
+      }
 
-      // Smooth shortest-angle turn between facing forward (0) and facing back (PI)
-      const targetYaw = lastScrollDir >= 0 ? 0 : Math.PI;
+      const motionActivity = Math.max(runActivity, walkActivity);
+      const lateralBank = THREE.MathUtils.clamp((prevGirlX - girlX) * 2.0, -0.12, 0.12) * motionActivity;
+
+      // Turn toward scroll direction when running, walking direction when approaching stop, or board when reading
+      let targetYaw = lastScrollDir >= 0 ? 0 : Math.PI;
+      if (isWalkingToStop) {
+        targetYaw = Math.atan2(-(targetGirlX - girlX), -(targetDuoZ - duoZ));
+      } else if (inspectingStop) {
+        targetYaw = Math.atan2(-(boardX - girlX), -(boardZ - duoZ));
+      }
+
       let yawDiff = targetYaw - duoYaw;
       while (yawDiff > Math.PI) yawDiff -= Math.PI * 2;
       while (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
-      duoYaw += yawDiff * (1 - Math.exp(-dt * 12));
+      duoYaw += yawDiff * (1 - Math.exp(-dt * 10));
 
-      if (runActivity > 0.001) {
-        const speedBoost = THREE.MathUtils.clamp(Math.abs(scrollDelta) * 280, 0.35, 1.9);
-        runPhase += dt * (7.2 + speedBoost * 5.6) * runActivity;
-        dogRunPhase += dt * (9.2 + speedBoost * 6.8) * runActivity;
+      if (motionActivity > 0.001) {
+        const speedBoost = isScrolling
+          ? THREE.MathUtils.clamp(Math.abs(scrollDelta) * 280, 0.35, 1.9)
+          : 0.25;
+        runPhase += dt * (7.2 + speedBoost * 5.6) * motionActivity;
+        dogRunPhase += dt * (9.2 + speedBoost * 6.8) * motionActivity;
       }
 
-      // 1) Statue realistic human running leg & arm gait
+      // 1) Statue realistic human running/walking leg & arm gait
       const applyHumanLeg = (leg, phase) => {
         const swing = Math.sin(phase);
         const kneeBend = Math.max(0, -Math.cos(phase) * 0.68 + Math.max(0, swing) * 0.45);
-        leg.upper.rotation.x = swing * 0.72 * runActivity;
-        leg.lower.rotation.x = -kneeBend * runActivity;
+        leg.upper.rotation.x = swing * 0.72 * motionActivity;
+        leg.lower.rotation.x = -kneeBend * motionActivity;
       };
 
       applyHumanLeg(statue.leftLeg, runPhase);
       applyHumanLeg(statue.rightLeg, runPhase + Math.PI);
 
       // Left arm swings naturally opposite left leg; right arm holds leash steadily with slight stride swing
-      statue.leftArm.shoulder.rotation.x = Math.sin(runPhase + Math.PI) * 0.54 * runActivity;
-      statue.leftArm.elbow.rotation.x = 0.55 + Math.max(0, Math.sin(runPhase + Math.PI)) * 0.38 * runActivity;
-      statue.rightArm.shoulder.rotation.x = 0.42 + Math.sin(runPhase) * 0.16 * runActivity;
-      statue.rightArm.elbow.rotation.x = 0.68 + Math.max(0, Math.sin(runPhase)) * 0.12 * runActivity;
+      statue.leftArm.shoulder.rotation.x = Math.sin(runPhase + Math.PI) * 0.54 * motionActivity;
+      statue.leftArm.elbow.rotation.x = 0.55 + Math.max(0, Math.sin(runPhase + Math.PI)) * 0.38 * motionActivity;
+      statue.rightArm.shoulder.rotation.x = 0.42 + Math.sin(runPhase) * 0.16 * motionActivity;
+      statue.rightArm.elbow.rotation.x = 0.68 + Math.max(0, Math.sin(runPhase)) * 0.12 * motionActivity;
 
-      const statueBounce = Math.abs(Math.sin(runPhase)) * 0.11 * runActivity;
+      const statueBounce = Math.abs(Math.sin(runPhase)) * 0.11 * motionActivity;
       statue.root.position.set(girlX, 0, duoZ);
       statue.root.rotation.y = duoYaw;
       statue.bodyPivot.position.y = statueBounce;
       statue.bodyPivot.rotation.z = lateralBank;
 
-      statue.torsoGroup.rotation.x = 0.11 * runActivity;
-      statue.torsoGroup.rotation.y = Math.cos(runPhase) * 0.05 * runActivity;
-      statue.headGroup.rotation.x = -0.07 * runActivity;
-      statue.headGroup.rotation.y = THREE.MathUtils.clamp(smoothMouseX * 0.24, -0.3, 0.3) * (1 - runActivity * 0.5);
-      statue.hairBackGroup.rotation.x = (0.18 + Math.abs(Math.sin(runPhase)) * 0.14) * runActivity;
-      statue.dupattaLeftTail.rotation.x = (0.22 + Math.sin(runPhase) * 0.16) * runActivity;
-      statue.dupattaRightTail.rotation.x = (0.22 + Math.cos(runPhase) * 0.16) * runActivity;
+      const readingHeadTilt = inspectingStop && !isWalkingToStop ? -0.1 : 0;
+      statue.torsoGroup.rotation.x = 0.11 * motionActivity;
+      statue.torsoGroup.rotation.y = Math.cos(runPhase) * 0.05 * motionActivity;
+      statue.headGroup.rotation.x = -0.07 * motionActivity + readingHeadTilt;
+      statue.headGroup.rotation.y = inspectingStop
+        ? 0
+        : THREE.MathUtils.clamp(smoothMouseX * 0.24, -0.3, 0.3) * (1 - motionActivity * 0.5);
+      statue.hairBackGroup.rotation.x = (0.18 + Math.abs(Math.sin(runPhase)) * 0.14) * motionActivity;
+      statue.dupattaLeftTail.rotation.x = (0.22 + Math.sin(runPhase) * 0.16) * motionActivity;
+      statue.dupattaRightTail.rotation.x = (0.22 + Math.cos(runPhase) * 0.16) * motionActivity;
 
       girlShadowDisc.position.set(girlX, 0.025, duoZ);
       girlShadowDisc.scale.setScalar(1 - statueBounce * 1.4);
 
-      // 2) Pomeranian dog runs beside her on the path (to her right side, slightly ahead in facing direction)
-      const localDogX = 0.78;
-      const localDogZ = -0.44;
+      // 2) Pomeranian dog runs beside her on the path and looks curiously at the stop writings when paused
+      const localDogX = inspectingStop ? 0.68 : 0.78;
+      const localDogZ = inspectingStop ? -0.25 : -0.44;
       const dogWorldX = girlX + localDogX * Math.cos(duoYaw) + localDogZ * Math.sin(duoYaw);
       const dogWorldZ = duoZ - localDogX * Math.sin(duoYaw) + localDogZ * Math.cos(duoYaw);
 
@@ -1844,8 +1892,8 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef, isNight =
       const applyDogLeg = (leg, phase, isFront) => {
         const swing = Math.sin(phase);
         const lift = Math.max(0, Math.cos(phase));
-        leg.upper.rotation.x = swing * (isFront ? 0.68 : 0.72) * runActivity;
-        leg.lower.rotation.x = (isFront ? -0.85 : 0.75) * lift * runActivity;
+        leg.upper.rotation.x = swing * (isFront ? 0.68 : 0.72) * motionActivity;
+        leg.lower.rotation.x = (isFront ? -0.85 : 0.75) * lift * motionActivity;
       };
 
       applyDogLeg(dog.flLeg, pFL, true);
@@ -1853,19 +1901,24 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef, isNight =
       applyDogLeg(dog.blLeg, pBL, false);
       applyDogLeg(dog.brLeg, pBR, false);
 
-      const dogBounce = Math.abs(Math.sin(dogRunPhase)) * 0.1 * runActivity;
+      const dogBounce = Math.abs(Math.sin(dogRunPhase)) * 0.1 * motionActivity;
       dog.group.position.set(dogWorldX, dogBounce, dogWorldZ);
       dog.group.rotation.y = duoYaw;
 
-      const dogSpinePitch = Math.cos(dogRunPhase) * 0.1 * runActivity;
+      const dogSpinePitch = Math.cos(dogRunPhase) * 0.1 * motionActivity;
       dog.bodyGroup.rotation.x = dogSpinePitch;
-      dog.bodyGroup.rotation.z = Math.sin(dogRunPhase * 0.5) * 0.04 * runActivity;
-      dog.headGroup.rotation.x = -dogSpinePitch * 0.65;
-      dog.headGroup.rotation.y = THREE.MathUtils.clamp(smoothMouseX * 0.18, -0.22, 0.22) * (1 - runActivity * 0.5);
-      dog.leftEar.rotation.x = -Math.sin(dogRunPhase) * 0.16 * runActivity;
-      dog.rightEar.rotation.x = -Math.sin(dogRunPhase + 0.25) * 0.16 * runActivity;
-      dog.tailGroup.rotation.z = Math.sin(dogRunPhase * 1.4) * 0.34 * runActivity;
-      dog.tailGroup.rotation.x = (-0.16 + Math.cos(dogRunPhase) * 0.12) * runActivity;
+      dog.bodyGroup.rotation.z = Math.sin(dogRunPhase * 0.5) * 0.04 * motionActivity;
+      dog.headGroup.rotation.x = -dogSpinePitch * 0.65 + (inspectingStop && !isWalkingToStop ? -0.14 : 0);
+      dog.headGroup.rotation.z = inspectingStop && !isWalkingToStop ? 0.08 : 0;
+      dog.headGroup.rotation.y = inspectingStop
+        ? 0
+        : THREE.MathUtils.clamp(smoothMouseX * 0.18, -0.22, 0.22) * (1 - motionActivity * 0.5);
+      dog.leftEar.rotation.x = -Math.sin(dogRunPhase) * 0.16 * motionActivity;
+      dog.rightEar.rotation.x = -Math.sin(dogRunPhase + 0.25) * 0.16 * motionActivity;
+      dog.tailGroup.rotation.z = inspectingStop && !isWalkingToStop
+        ? Math.sin(now * 0.008) * 0.2
+        : Math.sin(dogRunPhase * 1.4) * 0.34 * motionActivity;
+      dog.tailGroup.rotation.x = (-0.16 + Math.cos(dogRunPhase) * 0.12) * motionActivity;
 
       dogShadowDisc.position.set(dogWorldX, 0.025, dogWorldZ);
       dogShadowDisc.scale.setScalar(1 - dogBounce * 1.4);
@@ -1877,7 +1930,7 @@ export default function Architectural3DWorld({ depthRef, zoneLabelRef, isNight =
       dog.collarAnchor.getWorldPosition(ropeEnd);
 
       ropeMid.addVectors(ropeStart, ropeEnd).multiplyScalar(0.5);
-      ropeMid.y -= 0.24 - 0.09 * runActivity;
+      ropeMid.y -= 0.24 - 0.09 * motionActivity;
 
       for (let i = 0; i < ROPE_SEGMENTS; i += 1) {
         const t0 = i / ROPE_SEGMENTS;
