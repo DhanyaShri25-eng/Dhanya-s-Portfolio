@@ -355,13 +355,16 @@ img {
 
 .plaza-top-row {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
   gap: 24px;
 }
 
 .plaza-headline-block {
-  max-width: 620px;
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
 }
 
 .plaza-headline {
@@ -423,6 +426,7 @@ img {
   font-weight: 500;
   color: #1e293b;
   max-width: 48ch;
+  margin-inline: auto;
 }
 
 .plaza-badge-block {
